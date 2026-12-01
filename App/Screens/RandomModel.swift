@@ -163,6 +163,10 @@ final class RandomModel {
     @ObservationIgnored private var folderID: UUID?
     /// When the app went to the background with the card open.
     @ObservationIgnored private var backgroundedAt: Date?
+    /// Whether the random screen is the shown page. Only this screen draws the undo
+    /// toast. The card opens only on this screen, so the flag starts true and turns false
+    /// only when the person leaves the screen.
+    @ObservationIgnored private var isScreenShown = true
     /// Ends the undo of `pendingMark` once `undoDuration` has passed.
     @ObservationIgnored private(set) var undoTimer: Task<Void, Never>?
     @ObservationIgnored private let logger = Logger(subsystem: "app.vertep.ios", category: "RandomModel")
@@ -228,14 +232,20 @@ final class RandomModel {
         }
     }
 
-    /// The random screen became the shown page.
+    /// The random screen became the shown page. A mark set while the screen was not
+    /// shown offers its undo from now on, for the whole `undoDuration`.
     func screenAppeared() async {
+        isScreenShown = true
+        if let pendingMark, undoTimer == nil {
+            startUndoTimer(for: pendingMark)
+        }
         await reload()
     }
 
     /// The person left the random screen: the session ends, and every rejection is
     /// forgotten. The card stays as it is.
     func screenLeft() {
+        isScreenShown = false
         session.end()
     }
 
@@ -357,6 +367,10 @@ final class RandomModel {
     /// in the folder now. The person can mark the title watched themselves while its card
     /// stays open. That mark is theirs: this screen sets no mark of its own over it, and so
     /// offers no undo that would clear it.
+    ///
+    /// The undo time starts only while the random screen is shown, since no other screen
+    /// draws the toast. A return from the background can set the mark while the person is
+    /// on another screen. That undo waits until the person comes back to this screen.
     private func markWatched(_ titleID: TitleID) async {
         do {
             let folderID = try await personalFolderID()
@@ -373,8 +387,12 @@ final class RandomModel {
         }
         await reload()
         let mark = PendingMark(titleID: titleID)
+        undoTimer?.cancel()
+        undoTimer = nil
         pendingMark = mark
-        startUndoTimer(for: mark)
+        if isScreenShown {
+            startUndoTimer(for: mark)
+        }
     }
 
     private func startUndoTimer(for mark: PendingMark) {
