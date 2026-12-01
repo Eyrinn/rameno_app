@@ -6,9 +6,8 @@
 import PackageDescription
 
 // CryptoCore seals folders and wraps the keys that protect them, in the format that
-// docs/crypto.md describes. Its target imports CryptoKit, Foundation, Security (for the
-// Keychain store) and Synchronization (for the lock of the in-memory store). All of them
-// come with the SDK, so the package adds no third-party package to the dependency graph.
+// docs/crypto.md describes. It uses only modules that ship with the SDK and adds no
+// third-party package to the dependency graph.
 let package = Package(
     name: "CryptoCore",
     platforms: [
