@@ -10,10 +10,10 @@ import Foundation
 ///
 /// Every kind binds its own domain string, so a wrap of one kind never opens as another.
 public enum KeyWrap {
-    static let folderKeyDomain = Data("vertep/fk-wrap/v1".utf8)
-    static let identityKeyDomain = Data("vertep/ik-wrap/v1".utf8)
-    static let accountKeyDomain = Data("vertep/ak-wrap/v1".utf8)
-    static let folderKeyShareDomain = Data("vertep/fk-share/v1".utf8)
+    static let folderKeyDomain = Data("rameno/fk-wrap/v1".utf8)
+    static let identityKeyDomain = Data("rameno/ik-wrap/v1".utf8)
+    static let accountKeyDomain = Data("rameno/ak-wrap/v1".utf8)
+    static let folderKeyShareDomain = Data("rameno/fk-share/v1".utf8)
 
     /// The share ciphersuite: X25519, HKDF-SHA256 and ChaCha20-Poly1305 (RFC 9180).
     static let shareCiphersuite = HPKE.Ciphersuite.Curve25519_SHA256_ChachaPoly

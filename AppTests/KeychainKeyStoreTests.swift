@@ -11,7 +11,7 @@ import Testing
 /// service of its own and deletes its items, so the tests leave nothing behind.
 @Suite struct KeychainKeyStoreTests {
     private func store(synchronizable: Bool) -> KeychainKeyStore {
-        KeychainKeyStore(service: "app.vertep.ios.tests.\(UUID().uuidString)", synchronizable: synchronizable)
+        KeychainKeyStore(service: "app.rameno.ios.tests.\(UUID().uuidString)", synchronizable: synchronizable)
     }
 
     @Test(arguments: [true, false])

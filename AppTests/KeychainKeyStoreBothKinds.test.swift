@@ -72,7 +72,7 @@ import Testing
 
     @Test(arguments: cases)
     func theStoreReadsTheHigherVersionAndItsOwnKindOnATie(_ testCase: Case) throws {
-        let service = "app.vertep.ios.tests.\(UUID().uuidString)"
+        let service = "app.rameno.ios.tests.\(UUID().uuidString)"
         defer { deleteEverything(service: service) }
         let synchronizableKey = AccountKey(version: testCase.synchronizableVersion)
         let deviceOnlyKey = AccountKey(version: testCase.deviceOnlyVersion)

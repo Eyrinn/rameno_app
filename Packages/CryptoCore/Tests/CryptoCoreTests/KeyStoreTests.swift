@@ -35,14 +35,14 @@ import Testing
     }
 
     @Test func theKeychainStoreIsSynchronizableAfterFirstUnlockByDefault() {
-        let attributes = KeychainKeyStore(service: "app.vertep.tests").attributes(account: "account-key")
+        let attributes = KeychainKeyStore(service: "app.rameno.tests").attributes(account: "account-key")
 
         #expect(attributes[kSecAttrSynchronizable as String] as? Bool == true)
         #expect(attributes[kSecAttrAccessible as String] as? String == kSecAttrAccessibleAfterFirstUnlock as String)
     }
 
     @Test func theDeviceOnlyOptionKeepsTheKeyOnThisDevice() {
-        let attributes = KeychainKeyStore(service: "app.vertep.tests", synchronizable: false)
+        let attributes = KeychainKeyStore(service: "app.rameno.tests", synchronizable: false)
             .attributes(account: "account-key")
 
         #expect(attributes[kSecAttrSynchronizable as String] as? Bool == false)

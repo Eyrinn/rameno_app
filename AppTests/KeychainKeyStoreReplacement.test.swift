@@ -22,7 +22,7 @@ import Testing
     @Test(arguments: [true, false])
     func aKeyBeingReplacedIsNeverMissing(synchronizable: Bool) async throws {
         let store = KeychainKeyStore(
-            service: "app.vertep.ios.tests.\(UUID().uuidString)",
+            service: "app.rameno.ios.tests.\(UUID().uuidString)",
             synchronizable: synchronizable
         )
         defer { try? store.deleteAccountKey() }

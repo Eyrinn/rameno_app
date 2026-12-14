@@ -1,6 +1,6 @@
 # Folder encryption
 
-This document describes how the Vertep app encrypts folders end to end: the keys, how each
+This document describes how the Rameno app encrypts folders end to end: the keys, how each
 key protects the next, and every byte format. The `CryptoCore` package
 (`Packages/CryptoCore`) implements it, and `docs/crypto-vectors.json` holds a test vector for
 each format.
@@ -17,7 +17,7 @@ them.
 
 - `‖` joins byte strings in the order written.
 - Every integer is unsigned and big-endian (most significant byte first). `u32` is 4 bytes.
-- A string in quotes, such as `"vertep/folder/v1"`, is its UTF-8 bytes, with no length
+- A string in quotes, such as `"rameno/folder/v1"`, is its UTF-8 bytes, with no length
   prefix and no terminating zero.
 - A folder id is a UUID, as its 16 bytes in the order of its text form:
   `6F1C2A3B-4D5E-4F60-8172-93A4B5C6D7E8` is the bytes `6f 1c 2a 3b … d7 e8`.
@@ -52,11 +52,11 @@ that bytes of one kind never open as another kind, even under the same key.
 
 | Domain | Format |
 |---|---|
-| `"vertep/folder/v1"` | Folder envelope |
-| `"vertep/fk-wrap/v1"` | Folder key wrapped by the account key |
-| `"vertep/ik-wrap/v1"` | Identity private key wrapped by the account key |
-| `"vertep/ak-wrap/v1"` | Account key wrapped by the recovery key |
-| `"vertep/fk-share/v1"` | Folder key wrapped for a member with HPKE |
+| `"rameno/folder/v1"` | Folder envelope |
+| `"rameno/fk-wrap/v1"` | Folder key wrapped by the account key |
+| `"rameno/ik-wrap/v1"` | Identity private key wrapped by the account key |
+| `"rameno/ak-wrap/v1"` | Account key wrapped by the recovery key |
+| `"rameno/fk-share/v1"` | Folder key wrapped for a member with HPKE |
 
 ## Folder envelope
 
@@ -77,7 +77,7 @@ envelope = 0x01 ‖ u32(key_version) ‖ nonce ‖ ciphertext ‖ tag
 The key is the folder key. The associated data is:
 
 ```
-aad = "vertep/folder/v1" ‖ folder_id (16 bytes) ‖ u32(key_version)
+aad = "rameno/folder/v1" ‖ folder_id (16 bytes) ‖ u32(key_version)
 ```
 
 The plaintext is:
@@ -118,7 +118,7 @@ wrapped = nonce ‖ ciphertext ‖ tag        (12 + 32 + 16 = 60 bytes)
 AES-GCM with the account key, over the 32 bytes of the folder key, with:
 
 ```
-aad = "vertep/fk-wrap/v1" ‖ folder_id (16 bytes) ‖ u32(key_version)
+aad = "rameno/fk-wrap/v1" ‖ folder_id (16 bytes) ‖ u32(key_version)
 ```
 
 `key_version` is the version of the wrapped folder key. The wrap is stored with the
@@ -134,7 +134,7 @@ AES-GCM with the account key, over the 32 bytes of the X25519 private key (its r
 representation), with:
 
 ```
-aad = "vertep/ik-wrap/v1"
+aad = "rameno/ik-wrap/v1"
 ```
 
 The identity public key is not secret and is stored as its 32 raw bytes.
@@ -143,14 +143,14 @@ The identity public key is not secret and is stored as its 32 raw bytes.
 
 ```
 wrap_key = HKDF-SHA256(ikm = recovery key (16 bytes), salt = empty,
-                       info = "vertep/ak-wrap/v1", length = 32)
+                       info = "rameno/ak-wrap/v1", length = 32)
 wrapped  = nonce ‖ ciphertext ‖ tag       (60 bytes)
 ```
 
 AES-GCM with `wrap_key`, over the 32 bytes of the account key, with:
 
 ```
-aad = "vertep/ak-wrap/v1" ‖ u32(ak_version)
+aad = "rameno/ak-wrap/v1" ‖ u32(ak_version)
 ```
 
 The wrap is stored with `ak_version`, and opens only with it.
@@ -163,7 +163,7 @@ HKDF-SHA256), HKDF-SHA256 and ChaCha20-Poly1305 (CryptoKit's
 `Curve25519_SHA256_ChachaPoly`). The sender key is the sharer's identity private key:
 
 ```
-info    = "vertep/fk-share/v1" ‖ folder_id (16 bytes) ‖ u32(key_version)
+info    = "rameno/fk-share/v1" ‖ folder_id (16 bytes) ‖ u32(key_version)
 wrapped = enc ‖ ciphertext ‖ tag          (32 + 32 + 16 = 80 bytes)
 ```
 
@@ -262,5 +262,5 @@ and opens the same way, but it is not byte for byte the vector.
 To write the file again from the fixed inputs:
 
 ```sh
-VERTEP_WRITE_CRYPTO_VECTORS=1 swift test --package-path Packages/CryptoCore --filter writeVectors
+RAMENO_WRITE_CRYPTO_VECTORS=1 swift test --package-path Packages/CryptoCore --filter writeVectors
 ```

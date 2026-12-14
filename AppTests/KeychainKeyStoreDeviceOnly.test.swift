@@ -58,7 +58,7 @@ import Testing
     }
 
     @Test func aDeviceOnlySaveKeepsTheSynchronizableKeyAndReadsItsOwn() throws {
-        let service = "app.vertep.ios.tests.\(UUID().uuidString)"
+        let service = "app.rameno.ios.tests.\(UUID().uuidString)"
         defer { deleteEverything(service: service) }
         let synced = AccountKey(version: 1)
         try addSynchronizableAccountKey(service: service, version: 1, key: synced.rawRepresentation)
@@ -73,7 +73,7 @@ import Testing
     }
 
     @Test func aDeviceOnlyStoreWithNoKeyOfItsOwnReadsTheSynchronizableKey() throws {
-        let service = "app.vertep.ios.tests.\(UUID().uuidString)"
+        let service = "app.rameno.ios.tests.\(UUID().uuidString)"
         defer { deleteEverything(service: service) }
         let synced = AccountKey(version: 1)
         try addSynchronizableAccountKey(service: service, version: 1, key: synced.rawRepresentation)
@@ -83,7 +83,7 @@ import Testing
     }
 
     @Test func aDeviceOnlyDeleteKeepsTheSynchronizableKey() throws {
-        let service = "app.vertep.ios.tests.\(UUID().uuidString)"
+        let service = "app.rameno.ios.tests.\(UUID().uuidString)"
         defer { deleteEverything(service: service) }
         let synced = AccountKey(version: 1)
         try addSynchronizableAccountKey(service: service, version: 1, key: synced.rawRepresentation)

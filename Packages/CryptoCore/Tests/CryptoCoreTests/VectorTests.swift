@@ -11,7 +11,7 @@ import Testing
 /// sealed again from its inputs gives the same bytes.
 ///
 /// To write the file again from the fixed inputs below, run
-/// `VERTEP_WRITE_CRYPTO_VECTORS=1 swift test --package-path Packages/CryptoCore --filter writeVectors`.
+/// `RAMENO_WRITE_CRYPTO_VECTORS=1 swift test --package-path Packages/CryptoCore --filter writeVectors`.
 @Suite struct VectorTests {
     static let vectorsURL = URL(filePath: #filePath)
         .deletingLastPathComponent() // CryptoCoreTests
@@ -132,7 +132,7 @@ import Testing
         }
     }
 
-    @Test(.enabled(if: ProcessInfo.processInfo.environment["VERTEP_WRITE_CRYPTO_VECTORS"] == "1"))
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["RAMENO_WRITE_CRYPTO_VECTORS"] == "1"))
     func writeVectors() throws {
         try Self.encode(Self.generate()).write(to: Self.vectorsURL, options: .atomic)
     }

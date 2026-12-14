@@ -20,7 +20,7 @@ public enum FolderEnvelope {
     /// Every envelope is a multiple of this many bytes.
     public static let blockSize = 4096
 
-    static let domain = Data("vertep/folder/v1".utf8)
+    static let domain = Data("rameno/folder/v1".utf8)
     /// The format byte and the key version.
     static let headerSize = 1 + 4
     /// The nonce and the tag of AES-GCM.
