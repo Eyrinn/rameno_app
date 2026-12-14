@@ -6,7 +6,7 @@ import Core
 import Foundation
 import LocalStore
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// The "Add" and "Watched" buttons of a sheet opened from a folder row, before the sheet
 /// has read the folder again.

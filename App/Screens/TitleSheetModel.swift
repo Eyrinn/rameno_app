@@ -80,7 +80,7 @@ final class TitleSheetModel: Identifiable {
     @ObservationIgnored private let personalFolderName: String
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private var folderID: UUID?
-    @ObservationIgnored private let logger = Logger(subsystem: "app.vertep.ios", category: "TitleSheetModel")
+    @ObservationIgnored private let logger = Logger(subsystem: "app.rameno.ios", category: "TitleSheetModel")
 
     /// - Parameters:
     ///   - input: what the screen that opens the sheet knows about the title.

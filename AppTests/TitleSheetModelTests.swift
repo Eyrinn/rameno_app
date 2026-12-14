@@ -6,7 +6,7 @@ import Core
 import Foundation
 import LocalStore
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// The state of the title sheet on an in-memory database: what it shows from each input,
 /// the full cast, the offline fallback, and the "Add" and "Watched" buttons.
