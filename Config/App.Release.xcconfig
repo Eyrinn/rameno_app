@@ -9,4 +9,4 @@
 
 #include "App.xcconfig"
 
-VERTEP_TMDB_API_KEY =
+RAMENO_TMDB_API_KEY =

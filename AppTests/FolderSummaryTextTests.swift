@@ -4,7 +4,7 @@
 
 import Foundation
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// The folder summary line in the app's String Catalog: the plural forms of the number of
 /// titles in English and Ukrainian.

@@ -34,7 +34,7 @@ public actor AccountClient: AccountService, AuthorizedRequests {
     private var current: AccountState
     private var observers: [UUID: AsyncStream<AccountState>.Continuation] = [:]
 
-    private let logger = Logger(subsystem: "app.vertep.ios", category: "Account")
+    private let logger = Logger(subsystem: "app.rameno.ios", category: "Account")
 
     /// An access token is refreshed this long before it expires, so that it does not expire
     /// on its way to the API.

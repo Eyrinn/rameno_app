@@ -1,6 +1,6 @@
 # Account API
 
-This document is the contract between the Vertep app and an account service. With it, a
+This document is the contract between the Rameno app and an account service. With it, a
 client can create an account, sign in, keep a session, set a username, manage the passkeys
 of the account, end the sessions on other devices and delete the account. A service that
 follows it works with the app, so a fork can run its own service.
@@ -116,8 +116,8 @@ A client creates and uses passkeys with `ASAuthorizationPlatformPublicKeyCredent
 from Apple's AuthenticationServices framework. Apple's documentation describes this in
 "Supporting passkeys".
 
-The relying party id is the domain of the service. For the Vertep service it is
-`vertep.app`. A client can use a passkey for a domain only when the app's associated domains
+The relying party id is the domain of the service. For the Rameno service it is
+`rameno.app`. A client can use a passkey for a domain only when the app's associated domains
 entitlement names it with the `webcredentials` service, as Apple's documentation describes
 in "Supporting associated domains".
 
@@ -149,9 +149,9 @@ Response `200 OK`:
 ```json
 {
   "challenge": "q0n6bU5tE9cXgJxkV4u2Rw==",
-  "rpId": "vertep.app",
+  "rpId": "rameno.app",
   "userId": "ZXhhbXBsZS11c2VyLWlkLTEtZXhhbXBsZS11c2VyLWlk",
-  "userName": "Vertep"
+  "userName": "Rameno"
 }
 ```
 
@@ -221,7 +221,7 @@ Response `200 OK`:
 ```json
 {
   "challenge": "8f2KcLx0mQe1sTn5vYb3Ag==",
-  "rpId": "vertep.app"
+  "rpId": "rameno.app"
 }
 ```
 
@@ -681,9 +681,9 @@ Response `200 OK`:
 ```json
 {
   "challenge": "c2Vjb25kLWV4YW1wbGUtY2g=",
-  "rpId": "vertep.app",
+  "rpId": "rameno.app",
   "userId": "ZXhhbXBsZS11c2VyLWlkLTEtZXhhbXBsZS11c2VyLWlk",
-  "userName": "Vertep",
+  "userName": "Rameno",
   "excludeCredentialIds": [
     "ZXhhbXBsZS1jcmVkZW50aWFsLWlkLTE="
   ]

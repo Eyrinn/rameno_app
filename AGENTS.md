@@ -1,4 +1,4 @@
-# Vertep
+# Rameno
 
 An iPhone app for picking what to watch. This repository is public and licensed under the Mozilla Public License 2.0 (`LICENSE`).
 
@@ -28,7 +28,7 @@ Everything in this repository is in English: code, comments, docs, commit messag
 - **Platform**: iPhone only, SwiftUI, iOS 18 minimum. Xcode 27, Swift 6 language mode, strict concurrency `complete`.
 - **Project generation**: XcodeGen. `project.yml` is the source of truth; the `.xcodeproj` is generated and never committed.
 - **Local database**: GRDB 7.x in the `LocalStore` package, behind protocols in `Core` (`Core` never imports GRDB). Migrations are explicit `DatabaseMigrator` steps with a migration test; tests use an in-memory database.
-- **Cryptography**: CryptoKit only. Associated data is prefixed `vertep/folder/v1`; the design is to be documented in `docs/crypto.md`.
+- **Cryptography**: CryptoKit only. Associated data is prefixed `rameno/folder/v1`; the design is to be documented in `docs/crypto.md`.
 
 ## Tracker and git
 

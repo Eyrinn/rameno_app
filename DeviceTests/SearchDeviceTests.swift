@@ -11,7 +11,7 @@ import Testing
 ///
 /// It runs only on a physical iPhone, because the Simulator cannot attest a key, and only
 /// when Config/Local.xcconfig sets a proxy URL. The CI scheme does not include it: run the
-/// VertepDeviceTests scheme on a device.
+/// RamenoDeviceTests scheme on a device.
 @Suite struct SearchDeviceTests {
     /// The proxy URL the app under test was built with.
     static let proxyBaseURL = SearchConfiguration(

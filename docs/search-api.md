@@ -1,6 +1,6 @@
 # Search API
 
-This document is the contract between the Vertep app and a search proxy. A proxy that
+This document is the contract between the Rameno app and a search proxy. A proxy that
 follows it works with the app's proxy search, so a fork can run its own proxy.
 
 **Scope.** This document describes only what a client sends and what it receives. It does

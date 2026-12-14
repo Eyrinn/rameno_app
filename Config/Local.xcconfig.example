@@ -14,8 +14,8 @@
 // The base URL of a search proxy that follows docs/search-api.md, with HTTPS. In this
 // file `//` starts a comment, so write the slashes after the scheme as `/$()/`, for
 // example: https:/$()/proxy.example.com
-VERTEP_PROXY_BASE_URL =
+RAMENO_PROXY_BASE_URL =
 
 // A personal TMDB API key (version 3), from the API section of your TMDB account
 // settings.
-VERTEP_TMDB_API_KEY =
+RAMENO_TMDB_API_KEY =

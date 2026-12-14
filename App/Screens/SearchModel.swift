@@ -54,7 +54,7 @@ final class SearchModel {
     /// The search that is scheduled or running, if one is. Only this one may change
     /// `state`.
     @ObservationIgnored private(set) var searchTask: Task<Void, Never>?
-    @ObservationIgnored private let logger = Logger(subsystem: "app.vertep.ios", category: "SearchModel")
+    @ObservationIgnored private let logger = Logger(subsystem: "app.rameno.ios", category: "SearchModel")
 
     /// - Parameters:
     ///   - search: finds titles by name.

@@ -3,12 +3,12 @@
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 # The source of truth for the Xcode project. Run scripts/generate.sh to generate
-# Vertep.xcodeproj from it; the generated project is never committed.
+# Rameno.xcodeproj from it; the generated project is never committed.
 
-name: Vertep
+name: Rameno
 
 options:
-  bundleIdPrefix: app.vertep
+  bundleIdPrefix: app.rameno
   developmentLanguage: en
   deploymentTarget:
     iOS: "18.0"
@@ -19,11 +19,11 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
 
-# The optional Private/ project. scripts/generate.sh sets VERTEP_PRO to YES only when
+# The optional Private/ project. scripts/generate.sh sets RAMENO_PRO to YES only when
 # Private/Package.swift exists, so a clone without Private/ never reads this file.
 include:
   - path: Private/project.pro.yml
-    enable: ${VERTEP_PRO}
+    enable: ${RAMENO_PRO}
 
 packages:
   Core:
@@ -40,7 +40,7 @@ packages:
     path: Packages/Account
 
 targets:
-  Vertep:
+  Rameno:
     type: application
     platform: iOS
     sources:
@@ -62,18 +62,18 @@ targets:
       configs:
         # The App Attest environment the app attests in. The entitlements file reads it.
         Debug:
-          VERTEP_APP_ATTEST_ENVIRONMENT: development
+          RAMENO_APP_ATTEST_ENVIRONMENT: development
         Release:
-          VERTEP_APP_ATTEST_ENVIRONMENT: production
+          RAMENO_APP_ATTEST_ENVIRONMENT: production
       base:
-        CODE_SIGN_ENTITLEMENTS: App/Vertep.entitlements
+        CODE_SIGN_ENTITLEMENTS: App/Rameno.entitlements
         # The generated Info.plist is merged with this file, which carries the search
         # settings to the app.
         INFOPLIST_FILE: App/Info.plist
-        PRODUCT_BUNDLE_IDENTIFIER: app.vertep.ios
+        PRODUCT_BUNDLE_IDENTIFIER: app.rameno.ios
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Vertep
+        INFOPLIST_KEY_CFBundleDisplayName: Rameno
         # The app has no icon yet. Without this, the asset catalog step looks for AppIcon.
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -83,58 +83,58 @@ targets:
         LOCALIZATION_PREFERS_STRING_CATALOGS: YES
         SWIFT_EMIT_LOC_STRINGS: YES
 
-  # Unit tests hosted in the app, for the types of the app target itself. The Vertep
+  # Unit tests hosted in the app, for the types of the app target itself. The Rameno
   # scheme runs them with the package tests, in CI too.
-  VertepTests:
+  RamenoTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - path: AppTests
     dependencies:
-      - target: Vertep
+      - target: Rameno
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.vertep.ios.tests
+        PRODUCT_BUNDLE_IDENTIFIER: app.rameno.ios.tests
         GENERATE_INFOPLIST_FILE: YES
 
   # Runs the attestation, a title search and the account against the configured proxy on a
-  # physical iPhone. It is in its own scheme, never in the Vertep scheme that CI runs.
-  VertepDeviceTests:
+  # physical iPhone. It is in its own scheme, never in the Rameno scheme that CI runs.
+  RamenoDeviceTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - path: DeviceTests
     dependencies:
-      - target: Vertep
+      - target: Rameno
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.vertep.ios.devicetests
+        PRODUCT_BUNDLE_IDENTIFIER: app.rameno.ios.devicetests
         GENERATE_INFOPLIST_FILE: YES
 
 schemes:
-  Vertep:
+  Rameno:
     build:
       targets:
-        Vertep: all
-        VertepTests: [test]
+        Rameno: all
+        RamenoTests: [test]
     run:
       config: Debug
     test:
       config: Debug
       targets:
-        - VertepTests
+        - RamenoTests
         - package: Core/CoreTests
         - package: LocalStore/LocalStoreTests
         - package: DesignSystem/DesignSystemTests
         - package: APIClient/APIClientTests
         - package: Search/SearchTests
         - package: Account/AccountTests
-  VertepDeviceTests:
+  RamenoDeviceTests:
     build:
       targets:
-        Vertep: all
-        VertepDeviceTests: [test]
+        Rameno: all
+        RamenoDeviceTests: [test]
     test:
       config: Debug
       targets:
-        - VertepDeviceTests
+        - RamenoDeviceTests

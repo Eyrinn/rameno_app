@@ -36,7 +36,7 @@ final class CompositionRoot {
     /// signed out when no API is configured.
     let account: any AccountService
 
-    private let logger = Logger(subsystem: "app.vertep.ios", category: "CompositionRoot")
+    private let logger = Logger(subsystem: "app.rameno.ios", category: "CompositionRoot")
 
     init() {
         edition = Self.makeEdition()
@@ -49,7 +49,7 @@ final class CompositionRoot {
             logger: logger
         )
         (titleSearch, titleDetails, account) = (services.titleSearch, services.titleDetails, services.account)
-        let url = URL.applicationSupportDirectory.appending(path: "Vertep/Vertep.sqlite")
+        let url = URL.applicationSupportDirectory.appending(path: "Rameno/Rameno.sqlite")
         do {
             folderStore = try LocalDatabase.open(at: url).folderStore
         } catch {
@@ -128,14 +128,14 @@ final class CompositionRoot {
             let session = APISession(
                 baseURL: baseURL,
                 attestation: attestation,
-                keyStore: KeychainKeyIDStore(service: "app.vertep.ios.app-attest")
+                keyStore: KeychainKeyIDStore(service: "app.rameno.ios.app-attest")
             )
             return APIServices(
                 titleSearch: ProxyTitleSearch(session: session),
                 titleDetails: ProxyTitleDetails(session: session),
                 account: AccountClient(
                     session: session,
-                    keychainService: "app.vertep.ios.account",
+                    keychainService: "app.rameno.ios.account",
                     presentationAnchor: { presentationAnchor() }
                 )
             )

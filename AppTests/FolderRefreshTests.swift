@@ -6,7 +6,7 @@ import Core
 import Foundation
 import LocalStore
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// Which titles the folder screen fetches details for, how it asks for them, and what it
 /// stores.
