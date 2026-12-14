@@ -7,7 +7,7 @@ import Foundation
 import LocalStore
 import Synchronization
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// The random screen's state on an in-memory database: the pick, the filters with their
 /// counts, the session of the card, and the automatic watched mark with its undo.

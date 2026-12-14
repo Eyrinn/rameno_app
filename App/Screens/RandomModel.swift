@@ -169,7 +169,7 @@ final class RandomModel {
     @ObservationIgnored private var isScreenShown = true
     /// Ends the undo of `pendingMark` once `undoDuration` has passed.
     @ObservationIgnored private(set) var undoTimer: Task<Void, Never>?
-    @ObservationIgnored private let logger = Logger(subsystem: "app.vertep.ios", category: "RandomModel")
+    @ObservationIgnored private let logger = Logger(subsystem: "app.rameno.ios", category: "RandomModel")
 
     /// - Parameters:
     ///   - settings: the stored filters and the automatic mark flag.

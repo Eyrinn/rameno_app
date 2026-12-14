@@ -6,7 +6,7 @@ import Core
 import Foundation
 import LocalStore
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// The automatic watched mark of a title the person marked watched themselves while its
 /// card stayed open.

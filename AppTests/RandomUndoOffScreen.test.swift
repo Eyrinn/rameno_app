@@ -6,7 +6,7 @@ import Core
 import Foundation
 import LocalStore
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// The undo of an automatic watched mark set while the random screen is not the shown
 /// page. Only the random screen draws the undo toast.

@@ -5,7 +5,7 @@
 import Core
 import Foundation
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// What the random screen stores on the device.
 @Suite struct RandomSettingsTests {

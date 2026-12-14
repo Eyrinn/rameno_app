@@ -21,7 +21,7 @@ struct RandomSettings: @unchecked Sendable {
 
     // `UserDefaults` is documented as thread-safe, which is why this type can be Sendable.
     let defaults: UserDefaults
-    private let logger = Logger(subsystem: "app.vertep.ios", category: "RandomSettings")
+    private let logger = Logger(subsystem: "app.rameno.ios", category: "RandomSettings")
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
