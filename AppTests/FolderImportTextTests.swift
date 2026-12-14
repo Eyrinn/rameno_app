@@ -4,7 +4,7 @@
 
 import Foundation
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// The toast after a folder import in the app's String Catalog: the plural forms of the
 /// number of imported titles in English and Ukrainian, and the number of skipped items.

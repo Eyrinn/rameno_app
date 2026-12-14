@@ -896,19 +896,19 @@
         }
       }
     },
-    "This is not a Vertep folder file. The folder has not changed." : {
+    "This is not a Rameno folder file. The folder has not changed." : {
       "comment" : "Message of the error after a folder import: the file is not a folder file of this app.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is not a Vertep folder file. The folder has not changed."
+            "value" : "This is not a Rameno folder file. The folder has not changed."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Це не файл папки Vertep. Папка не змінилася."
+            "value" : "Це не файл папки Rameno. Папка не змінилася."
           }
         }
       }
@@ -1032,19 +1032,19 @@
         }
       }
     },
-    "Vertep file (JSON)" : {
+    "Rameno file (JSON)" : {
       "comment" : "Menu item of the folder import: a file that the folder export of this app wrote.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vertep file (JSON)"
+            "value" : "Rameno file (JSON)"
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Файл Vertep (JSON)"
+            "value" : "Файл Rameno (JSON)"
           }
         }
       }

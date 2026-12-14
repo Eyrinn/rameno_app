@@ -6,7 +6,7 @@ import Core
 import Foundation
 import LocalStore
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// The export and import of the personal folder in the settings, on an in-memory database:
 /// the file an export writes, what an import merges, and the result or the error it shows.
@@ -25,7 +25,7 @@ import Testing
         await model.export()
 
         let file = try #require(model.exportedFile)
-        #expect(file.url.lastPathComponent == "vertep-folder-2026-12-01.json")
+        #expect(file.url.lastPathComponent == "rameno-folder-2026-12-01.json")
         let contents = try FolderFile.decode(try Data(contentsOf: file.url))
         #expect(contents.items == [
             FolderFileItem(titleID: ids[0], isWatched: true, addedAt: FolderFixtures.date(1_000)),
@@ -107,8 +107,8 @@ import Testing
     @Test(arguments: [
         (#"{"format": "other.app", "version": 1, "items": []}"#, FolderImportFailure.otherFormat),
         (#"not json"#, FolderImportFailure.otherFormat),
-        (#"{"format": "vertep.folder", "version": 2, "items": []}"#, FolderImportFailure.unknownVersion),
-        (#"{"format": "vertep.folder", "version": 1}"#, FolderImportFailure.damaged),
+        (#"{"format": "rameno.folder", "version": 2, "items": []}"#, FolderImportFailure.unknownVersion),
+        (#"{"format": "rameno.folder", "version": 1}"#, FolderImportFailure.damaged),
     ])
     func aFileTheAppCannotReadChangesNothingAndShowsAnError(text: String, failure: FolderImportFailure) async throws {
         let store = try LocalDatabase.inMemory().folderStore
@@ -239,7 +239,7 @@ import Testing
     }
 
     private func file(version: Int = 1, items: [String]) -> Data {
-        let text = #"{"format": "vertep.folder", "version": \#(version), "exportedAt": "2026-12-01T10:15:30.000Z", "items": [\#(items.joined(separator: ", "))]}"#
+        let text = #"{"format": "rameno.folder", "version": \#(version), "exportedAt": "2026-12-01T10:15:30.000Z", "items": [\#(items.joined(separator: ", "))]}"#
         return Data(text.utf8)
     }
 }

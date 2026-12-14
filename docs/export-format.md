@@ -5,12 +5,12 @@ document describes the file, so that a person or another program can read and wr
 
 ## The file
 
-The file is a JSON object, encoded as UTF-8. Its name is `vertep-folder-YYYY-MM-DD.json`,
+The file is a JSON object, encoded as UTF-8. Its name is `rameno-folder-YYYY-MM-DD.json`,
 with the date of the export as a calendar date on the exporting device.
 
 ```json
 {
-  "format": "vertep.folder",
+  "format": "rameno.folder",
   "version": 1,
   "exportedAt": "2026-12-01T10:15:30.000Z",
   "items": [
@@ -22,7 +22,7 @@ with the date of the export as a calendar date on the exporting device.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `format` | string | Always `vertep.folder`. |
+| `format` | string | Always `rameno.folder`. |
 | `version` | integer | The version of this format. This document describes version `1`. |
 | `exportedAt` | string | When the file was exported, as a date (see *Dates*). |
 | `items` | array | The titles of the folder, one object each, oldest added first. |
@@ -65,6 +65,6 @@ imported and how many items it skipped.
 
 The app imports nothing and shows an error when:
 
-- the file is not JSON, or its `format` is not `vertep.folder`;
+- the file is not JSON, or its `format` is not `rameno.folder`;
 - its `version` is not a version the app knows;
 - its `items` is not an array.

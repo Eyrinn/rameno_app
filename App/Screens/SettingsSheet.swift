@@ -59,7 +59,7 @@ struct SettingsSheet: View {
                         Button {
                             choosesFileToImport = true
                         } label: {
-                            Text("Vertep file (JSON)", comment: "Menu item of the folder import: a file that the folder export of this app wrote.")
+                            Text("Rameno file (JSON)", comment: "Menu item of the folder import: a file that the folder export of this app wrote.")
                         }
                     } label: {
                         SettingsRow(
@@ -248,7 +248,7 @@ extension FolderImportFailure {
             )
         case .otherFormat:
             LocalizedStringResource(
-                "This is not a Vertep folder file. The folder has not changed.",
+                "This is not a Rameno folder file. The folder has not changed.",
                 comment: "Message of the error after a folder import: the file is not a folder file of this app."
             )
         case .unknownVersion:

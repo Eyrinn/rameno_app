@@ -10,7 +10,7 @@ import os
 /// A folder file that an export wrote, while the share sheet offers it.
 struct ExportedFolderFile: Identifiable, Equatable {
     let id = UUID()
-    /// The file, named `vertep-folder-YYYY-MM-DD.json`.
+    /// The file, named `rameno-folder-YYYY-MM-DD.json`.
     let url: URL
 }
 
@@ -67,7 +67,7 @@ final class FolderTransferModel {
     @ObservationIgnored private let timeZone: TimeZone
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private let imported: @MainActor () async -> Void
-    @ObservationIgnored private let logger = Logger(subsystem: "app.vertep.ios", category: "FolderTransferModel")
+    @ObservationIgnored private let logger = Logger(subsystem: "app.rameno.ios", category: "FolderTransferModel")
 
     /// - Parameters:
     ///   - personalFolderName: the name the personal folder gets if the model has to

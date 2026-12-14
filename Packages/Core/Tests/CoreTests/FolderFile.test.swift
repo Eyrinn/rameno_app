@@ -18,7 +18,7 @@ import Testing
         let data = try FolderFile.encode([unwatched, removed, watched], exportedAt: Date(timeIntervalSince1970: 5_000))
 
         let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-        #expect(json["format"] as? String == "vertep.folder")
+        #expect(json["format"] as? String == "rameno.folder")
         #expect(json["version"] as? Int == 1)
         #expect(json["exportedAt"] as? String == "1970-01-01T01:23:20.000Z")
         let items = try #require(json["items"] as? [[String: Any]])
@@ -66,7 +66,7 @@ import Testing
 
     @Test func itemsWithAnInvalidIDOrAnUnreadableFieldAreSkippedAndCounted() throws {
         let data = Data("""
-            {"format": "vertep.folder", "version": 1, "exportedAt": "2026-12-01T10:00:00Z",
+            {"format": "rameno.folder", "version": 1, "exportedAt": "2026-12-01T10:00:00Z",
              "items": [
                {"id": "tmdb:movie:603", "watched": true, "addedAt": "2026-11-30T10:00:00Z"},
                {"id": "tmdb:person:1", "watched": false, "addedAt": "2026-11-30T10:00:00Z"},
@@ -89,7 +89,7 @@ import Testing
     @Test(arguments: [
         #"{"format": "other.app", "version": 1, "items": []}"#,
         #"{"version": 1, "items": []}"#,
-        #"{"format": "vertep.folder", "items": []}"#,
+        #"{"format": "rameno.folder", "items": []}"#,
         #"[{"id": "tmdb:movie:603"}]"#,
         "Heat (1995)\nAlien",
         "",
@@ -101,7 +101,7 @@ import Testing
     }
 
     @Test func aFileOfAnUnknownVersionIsRefused() {
-        let data = Data(#"{"format": "vertep.folder", "version": 2, "items": []}"#.utf8)
+        let data = Data(#"{"format": "rameno.folder", "version": 2, "items": []}"#.utf8)
 
         #expect(throws: FolderFileError.unknownVersion(2)) {
             try FolderFile.decode(data)
@@ -109,7 +109,7 @@ import Testing
     }
 
     @Test func aFileWithNoListOfItemsIsRefused() {
-        let data = Data(#"{"format": "vertep.folder", "version": 1, "items": {}}"#.utf8)
+        let data = Data(#"{"format": "rameno.folder", "version": 1, "items": {}}"#.utf8)
 
         #expect(throws: FolderFileError.damaged) {
             try FolderFile.decode(data)
@@ -118,7 +118,7 @@ import Testing
 
     @Test func datesWithoutFractionalSecondsOrWithAnOffsetAreRead() throws {
         let data = Data("""
-            {"format": "vertep.folder", "version": 1, "items": [
+            {"format": "rameno.folder", "version": 1, "items": [
               {"id": "tmdb:movie:1", "watched": false, "addedAt": "1970-01-01T00:16:40Z"},
               {"id": "tmdb:movie:2", "watched": false, "addedAt": "1970-01-01T02:16:40+02:00"}
             ]}
@@ -134,8 +134,8 @@ import Testing
         let utc = try #require(TimeZone(identifier: "UTC"))
         let newYork = try #require(TimeZone(identifier: "America/New_York"))
 
-        #expect(FolderFile.fileName(exportedAt: date, timeZone: utc) == "vertep-folder-2025-12-02.json")
-        #expect(FolderFile.fileName(exportedAt: date, timeZone: newYork) == "vertep-folder-2025-12-01.json")
+        #expect(FolderFile.fileName(exportedAt: date, timeZone: utc) == "rameno-folder-2025-12-02.json")
+        #expect(FolderFile.fileName(exportedAt: date, timeZone: newYork) == "rameno-folder-2025-12-01.json")
     }
 
     private func item(_ rawID: String, watched: Bool, addedAt seconds: TimeInterval) throws -> FolderItem {

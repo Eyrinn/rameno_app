@@ -45,7 +45,7 @@ public enum FolderFileError: Error, Equatable, Sendable {
 /// imports. `docs/export-format.md` describes the format.
 public enum FolderFile {
     /// The value of the file's `format` field.
-    public static let format = "vertep.folder"
+    public static let format = "rameno.folder"
     /// The version of the format that this app writes and reads.
     public static let version = 1
 
@@ -96,14 +96,14 @@ public enum FolderFile {
         return FolderFileContents(items: items, skippedCount: skippedCount)
     }
 
-    /// The name of the file exported at `date`: `vertep-folder-YYYY-MM-DD.json`, with the
+    /// The name of the file exported at `date`: `rameno-folder-YYYY-MM-DD.json`, with the
     /// date as a calendar date in `timeZone`.
     public static func fileName(exportedAt date: Date, timeZone: TimeZone = .current) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = timeZone
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         let day = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-        return "vertep-folder-\(day).json"
+        return "rameno-folder-\(day).json"
     }
 
     private struct EncodedFile: Encodable {
