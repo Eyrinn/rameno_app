@@ -8,9 +8,9 @@ import Foundation
 /// configuration, which git does not track, through the app's Info.plist.
 public struct SearchConfiguration: Sendable, Equatable {
     /// The Info.plist key of the proxy's base URL.
-    public static let proxyBaseURLKey = "VertepProxyBaseURL"
+    public static let proxyBaseURLKey = "RamenoProxyBaseURL"
     /// The Info.plist key of the personal TMDB API key.
-    public static let tmdbAPIKeyKey = "VertepTMDBAPIKey"
+    public static let tmdbAPIKeyKey = "RamenoTMDBAPIKey"
 
     /// The base URL of a proxy that follows `docs/search-api.md`, or nil when none is
     /// configured.

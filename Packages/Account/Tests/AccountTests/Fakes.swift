@@ -107,7 +107,7 @@ enum AccountAnswers {
         200, #"{"challenge":"\#(challengeText)","rpId":"example.com"}"#
     )
     static let registrationOptions = FakeAccountAPI.Response.json(
-        200, #"{"challenge":"\#(challengeText)","rpId":"example.com","userId":"\#(userIDText)","userName":"Vertep"}"#
+        200, #"{"challenge":"\#(challengeText)","rpId":"example.com","userId":"\#(userIDText)","userName":"Rameno"}"#
     )
     static let nonce = FakeAccountAPI.Response.json(200, #"{"nonce":"nonce-1"}"#)
 

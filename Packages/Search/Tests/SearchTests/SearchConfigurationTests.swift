@@ -24,13 +24,13 @@ import Testing
     }
 
     @Test(arguments: [
-        nil, "", "  ", "$(VERTEP_PROXY_BASE_URL)", "http://proxy.example.com", "proxy.example.com", "https://",
+        nil, "", "  ", "$(RAMENO_PROXY_BASE_URL)", "http://proxy.example.com", "proxy.example.com", "https://",
     ])
     func anUnusableProxyURLIsNotConfigured(raw: String?) {
         #expect(configuration(proxy: raw, key: nil).proxyBaseURL == nil)
     }
 
-    @Test(arguments: [nil, "", " ", "$(VERTEP_TMDB_API_KEY)"])
+    @Test(arguments: [nil, "", " ", "$(RAMENO_TMDB_API_KEY)"])
     func anEmptyKeyIsNotConfigured(raw: String?) {
         #expect(configuration(proxy: nil, key: raw).tmdbAPIKey == nil)
     }

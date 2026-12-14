@@ -7,7 +7,7 @@ import Foundation
 import LocalStore
 import Synchronization
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// The state of the search on Home: the debounce, the cancellation of a search a newer
 /// query replaced, the "+" and the "✓", and the state each search error shows.

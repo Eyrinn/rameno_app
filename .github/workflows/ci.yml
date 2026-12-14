@@ -72,16 +72,16 @@ jobs:
       - name: Build
         run: |
           xcodebuild build-for-testing \
-            -project Vertep.xcodeproj \
-            -scheme Vertep \
+            -project Rameno.xcodeproj \
+            -scheme Rameno \
             -destination "$DESTINATION" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData"
 
       - name: Test
         run: |
           xcodebuild test-without-building \
-            -project Vertep.xcodeproj \
-            -scheme Vertep \
+            -project Rameno.xcodeproj \
+            -scheme Rameno \
             -destination "$DESTINATION" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData"
 
@@ -91,8 +91,8 @@ jobs:
         # A simulator build needs no code signing.
         run: |
           xcodebuild build \
-            -project Vertep.xcodeproj \
-            -scheme Vertep \
+            -project Rameno.xcodeproj \
+            -scheme Rameno \
             -configuration Release \
             -destination "$DESTINATION" \
             -derivedDataPath "$RUNNER_TEMP/DerivedData" \

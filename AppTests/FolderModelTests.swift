@@ -6,7 +6,7 @@ import Core
 import Foundation
 import LocalStore
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// The folder screen's state on an in-memory database: the order of the rows, the
 /// watched toggle, and a removal with its undo.

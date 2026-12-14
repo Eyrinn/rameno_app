@@ -1,6 +1,6 @@
 # Third-party notices
 
-Vertep is licensed under the Mozilla Public License 2.0 (`LICENSE`). It uses the following
+Rameno is licensed under the Mozilla Public License 2.0 (`LICENSE`). It uses the following
 third-party software, each under its own license, reproduced below.
 
 ## GRDB.swift 7.11.1

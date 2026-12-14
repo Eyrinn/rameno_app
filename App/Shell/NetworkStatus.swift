@@ -35,7 +35,7 @@ final class SystemNetworkStatus: NetworkStatus {
                 continuation.resume(returning: isOnline)
             }
         }
-        monitor.start(queue: DispatchQueue(label: "app.vertep.ios.network-status"))
+        monitor.start(queue: DispatchQueue(label: "app.rameno.ios.network-status"))
     }
 
     deinit {

@@ -3,7 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this
 # file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
-# Generates Vertep.xcodeproj from project.yml with XcodeGen.
+# Generates Rameno.xcodeproj from project.yml with XcodeGen.
 #
 # The optional Private/ project is included only when Private/Package.swift exists.
 # Without it, the generated project is the open build and has no reference to Private/.
@@ -13,11 +13,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if [[ -f Private/Package.swift ]]; then
-  export VERTEP_PRO=YES
-  echo "Generating Vertep.xcodeproj with the optional Private/ project."
+  export RAMENO_PRO=YES
+  echo "Generating Rameno.xcodeproj with the optional Private/ project."
 else
-  export VERTEP_PRO=NO
-  echo "Generating Vertep.xcodeproj for the open build (no Private/Package.swift)."
+  export RAMENO_PRO=NO
+  echo "Generating Rameno.xcodeproj for the open build (no Private/Package.swift)."
 fi
 
 # .mise.toml pins the XcodeGen version. mise installs and runs that version; an XcodeGen on

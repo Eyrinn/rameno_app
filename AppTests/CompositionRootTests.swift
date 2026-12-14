@@ -7,13 +7,13 @@ import Foundation
 import os
 import Search
 import Testing
-@testable import Vertep
+@testable import Rameno
 
 /// The app picks its title search and its title details by one choice, so a folder row
 /// gets its details from the same source the search found the title in.
 @MainActor
 @Suite struct CompositionRootTests {
-    private let logger = Logger(subsystem: "app.vertep.ios.tests", category: "CompositionRootTests")
+    private let logger = Logger(subsystem: "app.rameno.ios.tests", category: "CompositionRootTests")
 
     @Test func aPersonalKeyWithNoProxyGoesToTMDBDirectlyForBoth() {
         let configuration = SearchConfiguration(proxyBaseURL: nil, tmdbAPIKey: "synthetic-test-key")

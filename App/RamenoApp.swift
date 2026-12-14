@@ -6,7 +6,7 @@ import DesignSystem
 import SwiftUI
 
 @main
-struct VertepApp: App {
+struct RamenoApp: App {
     // SwiftUI creates the app value once per launch, so the graph is built once too.
     private let root = CompositionRoot()
     // The theme chosen in the settings. It is stored on this device only.

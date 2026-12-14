@@ -1,6 +1,6 @@
 # Share API
 
-This document is the contract between the Vertep app and a sharing service. With it, a
+This document is the contract between the Rameno app and a sharing service. With it, a
 client can publish a folder as a public link, update it, read its counters, unpublish it,
 read a folder that another person published, and confirm that it added titles from that
 folder. A service that follows it works with the app, so a fork can run its own service.
@@ -64,8 +64,8 @@ A link id has 22 characters of `A-Z`, `a-z` and `0-9`. It does not reveal the fo
 account. One folder has at most one live link. When a person unpublishes a folder and
 publishes it again, the new link has a new link id. The old link id never works again.
 
-The service returns the full addresses of a link in `url` and `namedUrl`. For the Vertep
-service, the addresses are on `https://vertep.app`. A client shows and shares the addresses
+The service returns the full addresses of a link in `url` and `namedUrl`. For the Rameno
+service, the addresses are on `https://rameno.app`. A client shows and shares the addresses
 that the service returns, and does not build them itself.
 
 ## The snapshot
@@ -105,8 +105,8 @@ The publish, update and read requests answer with this object:
 {
   "share": {
     "linkId": "Ab3dE5fG7hJ9kLmN0pQrSt",
-    "url": "https://vertep.app/f/Ab3dE5fG7hJ9kLmN0pQrSt",
-    "namedUrl": "https://vertep.app/u/kino/films-to-watch",
+    "url": "https://rameno.app/f/Ab3dE5fG7hJ9kLmN0pQrSt",
+    "namedUrl": "https://rameno.app/u/kino/films-to-watch",
     "folderId": "6F1B3C2A-9D4E-4B8F-A1C7-2E5D8F0B4A93",
     "title": "Films to watch",
     "slug": "films-to-watch",

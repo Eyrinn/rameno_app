@@ -91,7 +91,7 @@ final class FolderModel {
     @ObservationIgnored private(set) var undoTimer: Task<Void, Never>?
     /// The refresh that runs now, if one does.
     @ObservationIgnored private var refresh: Task<Void, Never>?
-    @ObservationIgnored let logger = Logger(subsystem: "app.vertep.ios", category: "FolderModel")
+    @ObservationIgnored let logger = Logger(subsystem: "app.rameno.ios", category: "FolderModel")
 
     /// - Parameters:
     ///   - details: gets the details of the titles whose metadata is out of date.

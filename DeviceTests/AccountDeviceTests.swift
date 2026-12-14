@@ -15,7 +15,7 @@ import UIKit
 ///
 /// It runs only on a physical iPhone, because the Simulator cannot attest a key, and only
 /// when Config/Local.xcconfig sets a proxy URL. The CI scheme does not include it: run the
-/// VertepDeviceTests scheme on a device, and confirm the passkey sheet with Face ID when it
+/// RamenoDeviceTests scheme on a device, and confirm the passkey sheet with Face ID when it
 /// shows. A passkey works only for a domain that the app's associated domains entitlement
 /// names with the `webcredentials` service. On a device that already has a passkey for the
 /// service, the first step signs in to that account instead of creating one.
@@ -26,7 +26,7 @@ import UIKit
     ).proxyBaseURL
 
     /// A Keychain item of the test's own, so that the test never touches the app's account.
-    static let keychainService = "app.vertep.ios.devicetests.account"
+    static let keychainService = "app.rameno.ios.devicetests.account"
 
     @Test(
         .enabled(if: DeviceAppAttestation().isSupported, "App Attest runs only on a physical device"),
