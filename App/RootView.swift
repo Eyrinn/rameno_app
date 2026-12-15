@@ -23,22 +23,32 @@ enum Page: Int, CaseIterable, Identifiable {
 }
 
 /// The app's root: a paged carousel of Folder, Home and Random that starts on Home, with
-/// the page indicator above it and the settings gear on Home.
+/// the page indicator above it and the settings gear on Home. A folder row or a search
+/// result row opens the title sheet of its title.
 struct RootView: View {
     let folder: FolderModel
     let search: SearchModel
+    let titleSheets: TitleSheetFactory
     let random: RandomModel
     let transfer: FolderTransferModel
     @State private var page: Page = RootView.launchPage
     @State private var showsSettings = RootView.launchShowsSettings
+    /// The state of the title sheet that is open, if one is.
+    @State private var titleSheet: TitleSheetModel?
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
         TabView(selection: $page) {
-            FolderView(model: folder, goHome: { withAnimation { page = .home } })
-                .tag(Page.folder)
-            HomeView(model: search)
+            FolderView(
+                model: folder,
+                goHome: { withAnimation { page = .home } },
+                open: { row in openTitleSheet(.folder(row)) }
+            )
+            .tag(Page.folder)
+            HomeView(model: search, open: { result in
+                openTitleSheet(.search(result, isInFolder: search.addedIDs.contains(result.id)))
+            })
                 .tag(Page.home)
             RandomView(model: random, goHome: { withAnimation { page = .home } })
                 .tag(Page.random)
@@ -56,6 +66,12 @@ struct RootView: View {
         .sheet(isPresented: $showsSettings) {
             SettingsSheet(transfer: transfer)
         }
+        // The rows of the folder and of search show what the sheet changed once it
+        // closes.
+        .sheet(item: $titleSheet, onDismiss: refreshRows) { model in
+            TitleSheet(model: model)
+        }
+        .task { await openLaunchTitleSheet() }
         // The folder screen appears whenever it becomes the shown page. Home reads the
         // folder again too, since the folder screen may have removed a title a result
         // shows as added, and so does the random screen. Leaving the random screen ends
@@ -71,12 +87,38 @@ struct RootView: View {
             }
         }
     }
+
+    /// Opens the title sheet with what the screen knows about the title. The model is
+    /// built once for each sheet, so its state lives as long as the sheet is open.
+    private func openTitleSheet(_ input: TitleSheetInput) {
+        titleSheet = titleSheets.model(for: input)
+    }
+
+    /// Opens the title sheet of the first folder row at launch, when the launch arguments
+    /// ask for it. It opens the sheet the way a tap on that row does.
+    private func openLaunchTitleSheet() async {
+        guard Self.launchOpensFolderTitleSheet else { return }
+        await folder.reload()
+        if let row = folder.rows.first {
+            openTitleSheet(.folder(row))
+        }
+    }
+
+    /// Reads the folder again for the folder rows, and the titles the folder holds for
+    /// the search rows.
+    private func refreshRows() {
+        Task {
+            await folder.reload()
+            await search.screenAppeared()
+        }
+    }
 }
 
 extension RootView {
-    // Debug builds read two launch arguments, so a screenshot run can open any screen:
-    // `-startPage folder|home|random` and `-showsSettings YES`. Release builds always
-    // start on Home with the settings closed.
+    // Debug builds read three launch arguments, so a screenshot run can open any screen:
+    // `-startPage folder|home|random`, `-showsSettings YES` and `-opensTitleSheet folder`,
+    // which opens the title sheet of the first folder row. Release builds always start on
+    // Home with the settings and the title sheet closed.
     #if DEBUG
     static var launchPage: Page {
         switch argument(after: "-startPage") {
@@ -88,6 +130,8 @@ extension RootView {
 
     static var launchShowsSettings: Bool { argument(after: "-showsSettings") == "YES" }
 
+    static var launchOpensFolderTitleSheet: Bool { argument(after: "-opensTitleSheet") == "folder" }
+
     private static func argument(after flag: String) -> String? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }
@@ -96,6 +140,7 @@ extension RootView {
     #else
     static let launchPage: Page = .home
     static let launchShowsSettings = false
+    static let launchOpensFolderTitleSheet = false
     #endif
 }
 
@@ -123,6 +168,9 @@ private struct TopBar: View {
 // The preview models exist only in Debug builds.
 #if DEBUG
 #Preview {
-    RootView(folder: .preview(), search: .preview(), random: .preview(), transfer: .preview())
+    RootView(
+        folder: .preview(), search: .preview(), titleSheets: .preview(),
+        random: .preview(), transfer: .preview()
+    )
 }
 #endif
