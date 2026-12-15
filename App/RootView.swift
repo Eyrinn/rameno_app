@@ -71,6 +71,7 @@ struct RootView: View {
         .sheet(item: $titleSheet, onDismiss: refreshRows) { model in
             TitleSheet(model: model)
         }
+        .task { await openLaunchTitleSheet() }
         // The folder screen appears whenever it becomes the shown page. Home reads the
         // folder again too, since the folder screen may have removed a title a result
         // shows as added, and so does the random screen. Leaving the random screen ends
@@ -93,6 +94,16 @@ struct RootView: View {
         titleSheet = titleSheets.model(for: input)
     }
 
+    /// Opens the title sheet of the first folder row at launch, when the launch arguments
+    /// ask for it. It opens the sheet the way a tap on that row does.
+    private func openLaunchTitleSheet() async {
+        guard Self.launchOpensFolderTitleSheet else { return }
+        await folder.reload()
+        if let row = folder.rows.first {
+            openTitleSheet(.folder(row))
+        }
+    }
+
     /// Reads the folder again for the folder rows, and the titles the folder holds for
     /// the search rows.
     private func refreshRows() {
@@ -104,9 +115,10 @@ struct RootView: View {
 }
 
 extension RootView {
-    // Debug builds read two launch arguments, so a screenshot run can open any screen:
-    // `-startPage folder|home|random` and `-showsSettings YES`. Release builds always
-    // start on Home with the settings closed.
+    // Debug builds read three launch arguments, so a screenshot run can open any screen:
+    // `-startPage folder|home|random`, `-showsSettings YES` and `-opensTitleSheet folder`,
+    // which opens the title sheet of the first folder row. Release builds always start on
+    // Home with the settings and the title sheet closed.
     #if DEBUG
     static var launchPage: Page {
         switch argument(after: "-startPage") {
@@ -118,6 +130,8 @@ extension RootView {
 
     static var launchShowsSettings: Bool { argument(after: "-showsSettings") == "YES" }
 
+    static var launchOpensFolderTitleSheet: Bool { argument(after: "-opensTitleSheet") == "folder" }
+
     private static func argument(after flag: String) -> String? {
         let arguments = ProcessInfo.processInfo.arguments
         guard let index = arguments.firstIndex(of: flag), index + 1 < arguments.count else { return nil }
@@ -126,6 +140,7 @@ extension RootView {
     #else
     static let launchPage: Page = .home
     static let launchShowsSettings = false
+    static let launchOpensFolderTitleSheet = false
     #endif
 }
 
