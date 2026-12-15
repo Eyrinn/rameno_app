@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ +%lld" : {
+      "comment" : "Title of a filter chip with several choices: the first choice, then how many more are chosen.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ +%2$lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ +%2$lld"
+          }
+        }
+      }
+    },
     "%lld min" : {
       "comment" : "Runtime of a movie on the title sheet, in minutes.",
       "localizations" : {
@@ -31,6 +48,79 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld хв / серія"
+          }
+        }
+      }
+    },
+    "%lld titles" : {
+      "comment" : "Under an option of a filter menu on the random screen: how many unwatched titles the option gives with the other filters.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg title"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg titles"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg фільм"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg фільми"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg фільмів"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg фільму"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -160,6 +250,96 @@
         }
       }
     },
+    "%lld unwatched titles" : {
+      "comment" : "Caption under the filter chips of the random screen: how many unwatched titles the filters give.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg unwatched title"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg unwatched titles"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%#@count@"
+          },
+          "substitutions" : {
+            "count" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg непереглянутий фільм"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg непереглянуті фільми"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg непереглянутих фільмів"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg непереглянутого фільму"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%llds" : {
+      "comment" : "A decade in the decade filter of the random screen. The argument is its first year, such as 1990.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%llds"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-ті"
+          }
+        }
+      }
+    },
     "A title, an actor or a mood, by text or by voice" : {
       "comment" : "The hint under the prompt on Home.",
       "localizations" : {
@@ -228,6 +408,74 @@
         }
       }
     },
+    "Again" : {
+      "comment" : "VoiceOver action on the random card. It picks another title, as a swipe down does.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Again"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще раз"
+          }
+        }
+      }
+    },
+    "Any decade" : {
+      "comment" : "Option of the decade menu on the random screen. It clears the decade filter.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any decade"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будь-яке десятиліття"
+          }
+        }
+      }
+    },
+    "Any genre" : {
+      "comment" : "Option of the genre menu on the random screen. It clears the genre filter.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any genre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будь-який жанр"
+          }
+        }
+      }
+    },
+    "Any runtime" : {
+      "comment" : "Option of the runtime menu on the random screen. It clears the runtime filter.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Any runtime"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будь-яка тривалість"
+          }
+        }
+      }
+    },
     "App" : {
       "comment" : "Header of the settings section about the app itself.",
       "localizations" : {
@@ -280,7 +528,7 @@
       }
     },
     "Close" : {
-      "comment" : "Button that closes the settings sheet.",
+      "comment" : "Button that closes the settings sheet.\nVoiceOver action on the random card. It closes the card, as a swipe up does.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -292,6 +540,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Закрити"
+          }
+        }
+      }
+    },
+    "Could not export the folder" : {
+      "comment" : "Title of the error after the folder export failed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not export the folder"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося експортувати папку"
+          }
+        }
+      }
+    },
+    "Could not import the file" : {
+      "comment" : "Title of the error after a folder import that changed nothing.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not import the file"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося імпортувати файл"
           }
         }
       }
@@ -326,6 +608,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Темна"
+          }
+        }
+      }
+    },
+    "Data" : {
+      "comment" : "Header of the settings section about the data of the folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дані"
+          }
+        }
+      }
+    },
+    "Decade" : {
+      "comment" : "Filter chip on the random screen. It opens the decade menu.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decade"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Десятиліття"
           }
         }
       }
@@ -381,6 +697,23 @@
         }
       }
     },
+    "Export folder" : {
+      "comment" : "Settings row that saves the titles of the folder to a file and shares it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export folder"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Експортувати папку"
+          }
+        }
+      }
+    },
     "Film" : {
       "comment" : "Type of a movie in a search result row on Home.",
       "localizations" : {
@@ -432,6 +765,23 @@
         }
       }
     },
+    "Genre" : {
+      "comment" : "Filter chip on the random screen. It opens the genre menu.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genre"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жанр"
+          }
+        }
+      }
+    },
     "Home" : {
       "comment" : "Name of the home screen, read by VoiceOver.",
       "localizations" : {
@@ -445,6 +795,96 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Головна"
+          }
+        }
+      }
+    },
+    "Import folder" : {
+      "comment" : "Settings row that adds the titles of a file to the folder.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import folder"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Імпортувати папку"
+          }
+        }
+      }
+    },
+    "Imported %lld titles, skipped %lld" : {
+      "comment" : "Toast after a folder import: how many titles of the file are in the folder now, and how many items of the file the app could not read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported %#@imported@, skipped %2$lld"
+          },
+          "substitutions" : {
+            "imported" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg title"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg titles"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Імпортовано %#@imported@, пропущено %2$lld"
+          },
+          "substitutions" : {
+            "imported" : {
+              "argNum" : 1,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg фільм"
+                    }
+                  },
+                  "few" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg фільми"
+                    }
+                  },
+                  "many" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg фільмів"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg фільму"
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -483,6 +923,23 @@
         }
       }
     },
+    "Longer than %lld min" : {
+      "comment" : "Option of the runtime filter on the random screen. The argument is the minutes a title has to exceed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longer than %lld min"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Понад %lld хв"
+          }
+        }
+      }
+    },
     "Mark as not watched" : {
       "comment" : "Control on a folder row that turns the watched mark off, and its VoiceOver action.",
       "localizations" : {
@@ -513,6 +970,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Позначити як переглянуте"
+          }
+        }
+      }
+    },
+    "Marked as watched" : {
+      "comment" : "Toast after the random screen marks the title on the card watched.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marked as watched"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Позначено як переглянуте"
           }
         }
       }
@@ -551,6 +1025,23 @@
         }
       }
     },
+    "Movies" : {
+      "comment" : "Filter chip on the random screen. It limits the pick to movies.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movies"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фільми"
+          }
+        }
+      }
+    },
     "My folder" : {
       "comment" : "Name of the personal folder the app creates on its first launch.",
       "localizations" : {
@@ -581,6 +1072,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Немає з’єднання. Опис і акторів буде видно, коли застосунок під’єднається до мережі."
+          }
+        }
+      }
+    },
+    "No unwatched title passes the filters" : {
+      "comment" : "Hint on the random screen when the folder has unwatched titles, and the filters leave none of them.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No unwatched title passes the filters"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фільтри не залишають жодного непереглянутого фільму"
           }
         }
       }
@@ -653,6 +1161,74 @@
         }
       }
     },
+    "Per episode" : {
+      "comment" : "Header of the runtime menu on the random screen when only series are on: the options measure one episode.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per episode"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На одну серію"
+          }
+        }
+      }
+    },
+    "Per movie" : {
+      "comment" : "Header of the runtime menu on the random screen: the options measure a movie, and series always pass.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per movie"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На один фільм"
+          }
+        }
+      }
+    },
+    "Pick for me" : {
+      "comment" : "The random button. It picks a title at random from the titles that pass the filters.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick for me"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обери за мене"
+          }
+        }
+      }
+    },
+    "Rameno file (JSON)" : {
+      "comment" : "Menu item of the folder import: a file that the folder export of this app wrote.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rameno file (JSON)"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл Rameno (JSON)"
+          }
+        }
+      }
+    },
     "Random" : {
       "comment" : "Name of the random pick screen, read by VoiceOver.",
       "localizations" : {
@@ -683,6 +1259,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Видалено з теки"
+          }
+        }
+      }
+    },
+    "Runtime" : {
+      "comment" : "Filter chip on the random screen. It opens the runtime menu.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtime"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тривалість"
           }
         }
       }
@@ -789,6 +1382,23 @@
         }
       }
     },
+    "Series (filter chip)" : {
+      "comment" : "Filter chip on the random screen. It limits the pick to series.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Series"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Серіали"
+          }
+        }
+      }
+    },
     "Settings" : {
       "comment" : "Title of the settings sheet, and the label of the gear that opens it.",
       "localizations" : {
@@ -806,6 +1416,23 @@
         }
       }
     },
+    "Swipe down for another · Swipe up to close" : {
+      "comment" : "Hint at the bottom of the random card: what the two swipes do.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe down for another · Swipe up to close"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Униз — інший фільм · Угору — закрити"
+          }
+        }
+      }
+    },
     "System" : {
       "comment" : "Theme that follows the device appearance.",
       "localizations" : {
@@ -819,6 +1446,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Системна"
+          }
+        }
+      }
+    },
+    "The app cannot read this version of the file. The folder has not changed." : {
+      "comment" : "Message of the error after a folder import: the file has a version of the format the app does not know.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app cannot read this version of the file. The folder has not changed."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Застосунок не може прочитати цю версію файлу. Папка не змінилася."
+          }
+        }
+      }
+    },
+    "The file could not be opened. The folder has not changed." : {
+      "comment" : "Message of the error after a folder import: the file could not be read.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file could not be opened. The folder has not changed."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося відкрити файл. Папка не змінилася."
+          }
+        }
+      }
+    },
+    "The file is damaged. The folder has not changed." : {
+      "comment" : "Message of the error after a folder import: the folder file has no list of titles.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is damaged. The folder has not changed."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл пошкоджений. Папка не змінилася."
           }
         }
       }
@@ -857,6 +1535,23 @@
         }
       }
     },
+    "The titles could not be saved. The folder has not changed." : {
+      "comment" : "Message of the error after a folder import: the app could not store the titles.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The titles could not be saved. The folder has not changed."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося зберегти фільми. Папка не змінилася."
+          }
+        }
+      }
+    },
     "Theme" : {
       "comment" : "Settings row that chooses the theme.",
       "localizations" : {
@@ -870,6 +1565,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тема"
+          }
+        }
+      }
+    },
+    "This is not a Rameno folder file. The folder has not changed." : {
+      "comment" : "Message of the error after a folder import: the file is not a folder file of this app.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is not a Rameno folder file. The folder has not changed."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це не файл папки Rameno. Папка не змінилася."
           }
         }
       }
@@ -925,6 +1637,23 @@
         }
       }
     },
+    "Try again." : {
+      "comment" : "Message of the error after the folder export failed.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спробуйте ще раз."
+          }
+        }
+      }
+    },
     "Try another title" : {
       "comment" : "Hint on the card on Home when a title search finds nothing.",
       "localizations" : {
@@ -943,7 +1672,7 @@
       }
     },
     "Undo" : {
-      "comment" : "Button on the toast after a removal. It puts the title back in the folder.",
+      "comment" : "Button on a toast. It undoes what the toast reports.\nButton on the toast after a removal. It puts the title back in the folder.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -972,6 +1701,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Невідома назва"
+          }
+        }
+      }
+    },
+    "Up to %lld min" : {
+      "comment" : "Option of the runtime filter on the random screen. The argument is the most minutes it admits.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up to %lld min"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До %lld хв"
           }
         }
       }

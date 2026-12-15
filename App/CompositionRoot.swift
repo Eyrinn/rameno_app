@@ -34,6 +34,10 @@ final class CompositionRoot {
     let search: SearchModel
     /// Builds the state of each title sheet the app opens.
     let titleSheets: TitleSheetFactory
+    /// The state of the random pick screen.
+    let random: RandomModel
+    /// The export and import of the personal folder in the settings.
+    let transfer: FolderTransferModel
     /// The account. It shares the App Attest session of the title search, and is always
     /// signed out when no API is configured.
     let account: any AccountService
@@ -79,6 +83,22 @@ final class CompositionRoot {
             network: network,
             language: searchLanguage,
             personalFolderName: Self.personalFolderName
+        )
+        random = RandomModel(
+            store: folderStore,
+            settings: RandomSettings(),
+            language: searchLanguage,
+            personalFolderName: Self.personalFolderName
+        )
+        // After an import, the folder reads its titles again and gets the metadata of the
+        // new ones, and Home reads which titles are in the folder.
+        transfer = FolderTransferModel(
+            store: folderStore,
+            personalFolderName: Self.personalFolderName,
+            imported: { [folder, search] in
+                await folder.screenAppeared()
+                await search.screenAppeared()
+            }
         )
         // SwiftUI builds the graph once per launch, so this line is logged once per launch.
         // It names the edition alone: `open` or `pro`.
