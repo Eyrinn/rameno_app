@@ -32,6 +32,8 @@ final class CompositionRoot {
     let folder: FolderModel
     /// The state of the search on Home.
     let search: SearchModel
+    /// The state of the random pick screen.
+    let random: RandomModel
     /// The export and import of the personal folder in the settings.
     let transfer: FolderTransferModel
     /// The account. It shares the App Attest session of the title search, and is always
@@ -69,6 +71,12 @@ final class CompositionRoot {
         search = SearchModel(
             search: titleSearch,
             store: folderStore,
+            language: searchLanguage,
+            personalFolderName: Self.personalFolderName
+        )
+        random = RandomModel(
+            store: folderStore,
+            settings: RandomSettings(),
             language: searchLanguage,
             personalFolderName: Self.personalFolderName
         )
