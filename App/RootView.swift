@@ -44,7 +44,9 @@ struct RootView: View {
                 open: { row in openTitleSheet(.folder(row)) }
             )
             .tag(Page.folder)
-            HomeView(model: search, open: { result in openTitleSheet(.search(result)) })
+            HomeView(model: search, open: { result in
+                openTitleSheet(.search(result, isInFolder: search.addedIDs.contains(result.id)))
+            })
                 .tag(Page.home)
             RandomView(goHome: { withAnimation { page = .home } })
                 .tag(Page.random)

@@ -27,10 +27,11 @@ struct TitleSheetInput: Hashable, Identifiable {
         TitleSheetInput(titleID: row.id, metadata: row.metadata, result: nil, isInFolder: true, isWatched: row.isWatched)
     }
 
-    /// A search result. It may or may not be in the folder; the sheet reads the folder
-    /// when it opens.
-    static func search(_ result: TitleSearchResult) -> TitleSheetInput {
-        TitleSheetInput(titleID: result.id, metadata: nil, result: result, isInFolder: false, isWatched: false)
+    /// A search result, with whether the search screen knows the title is in the folder.
+    /// The search screen does not know the watched flag; the sheet reads the folder when
+    /// it opens.
+    static func search(_ result: TitleSearchResult, isInFolder: Bool = false) -> TitleSheetInput {
+        TitleSheetInput(titleID: result.id, metadata: nil, result: result, isInFolder: isInFolder, isWatched: false)
     }
 }
 
@@ -176,11 +177,16 @@ final class TitleSheetModel: Identifiable {
 
     /// Turns the watched flag of the title on or off. A title that is not in the folder
     /// is added to it as watched.
+    ///
+    /// The flag is read from the folder first, not from the state the sheet opened with:
+    /// the user can tap "Watched" before the sheet has read the folder, and the opening
+    /// screen may not know the flag.
     func toggleWatched() async {
         do {
             let folderID = try await personalFolderID()
-            let watched = isInFolder ? !isWatched : true
-            if !isInFolder {
+            let item = try await store.items(in: folderID).first { $0.titleID == titleID }
+            let watched = item.map { !$0.isWatched } ?? true
+            if item == nil {
                 try await addToFolder()
             }
             try await store.setWatched(watched, for: titleID, in: folderID, at: now())
