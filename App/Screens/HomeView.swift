@@ -275,16 +275,16 @@ struct LoadingDots: View {
     @State private var start = Date()
 
     /// The width and height of the dots in the design.
-    static let size: CGFloat = 16
+    nonisolated static let size: CGFloat = 16
     /// The width of the band of light in the design.
-    static let bandWidth: CGFloat = 64
+    nonisolated static let bandWidth: CGFloat = 64
     /// The length of one cycle, in seconds.
-    static let cycle: TimeInterval = 2
+    nonisolated static let cycle: TimeInterval = 2
     /// When, in each cycle, the band jumps back to the left of the dots, in seconds.
-    static let jump: TimeInterval = 4.0 / 3.0
+    nonisolated static let jump: TimeInterval = 4.0 / 3.0
     /// How fast the band moves, in points per second: 32 points before the jump, and 16
     /// after it.
-    static let speed: CGFloat = 24
+    nonisolated static let speed: CGFloat = 24
 
     var body: some View {
         TimelineView(.animation(paused: reduceMotion)) { context in
@@ -306,7 +306,7 @@ struct LoadingDots: View {
     /// `elapsed` seconds after they appeared. It moves from 0 to 32 in the first 4/3 of a
     /// second, past every dot, then jumps to −16, where all three dots are pale, and moves
     /// back to 0 by the end of the cycle.
-    static func bandCenter(after elapsed: TimeInterval) -> CGFloat {
+    nonisolated static func bandCenter(after elapsed: TimeInterval) -> CGFloat {
         let time = max(0, elapsed).truncatingRemainder(dividingBy: cycle)
         if time < jump {
             return speed * time
