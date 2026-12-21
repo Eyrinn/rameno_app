@@ -30,11 +30,42 @@ enum TMDBImage {
 /// A title's poster from TMDB's image service, with a plain card in its place while it
 /// loads, when it fails, or when the title has no poster.
 struct Poster: View {
+    /// The design's looks of the poster.
+    enum Style {
+        /// The poster alone.
+        case plain
+        /// The poster on a mat with a shadow under it, as on the title sheet.
+        case passepartout
+    }
+
     let url: URL?
+    /// The width of the poster itself. A passepartout adds its mat around it.
     var width: CGFloat = 56
+    var style: Style = .plain
     @Environment(\.colorScheme) private var scheme
 
+    /// The width of the mat on each side of a poster in a passepartout.
+    static let matWidth: CGFloat = Primitives.Space._4
+
     var body: some View {
+        switch style {
+        case .plain:
+            image
+        case .passepartout:
+            let theme = ThemeTokens.forScheme(scheme)
+            let mat = RoundedRectangle(cornerRadius: Primitives.Radius._12, style: .continuous)
+            image
+                .padding(Self.matWidth)
+                .background {
+                    mat
+                        .fill(theme.posterMat)
+                        .shadow(DesignShadow.passepartout(scheme))
+                }
+        }
+    }
+
+    @ViewBuilder
+    private var image: some View {
         let theme = ThemeTokens.forScheme(scheme)
         let shape = RoundedRectangle(cornerRadius: Primitives.Radius._8, style: .continuous)
         AsyncImage(url: url) { phase in

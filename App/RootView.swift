@@ -154,8 +154,12 @@ private struct TopBar: View {
             PageIndicator(page: $page)
             HStack {
                 if page == .home {
-                    GearButton { showsSettings = true }
-                        .transition(.opacity)
+                    IconButton(
+                        icon: "Gear",
+                        label: Text("Settings", comment: "Title of the settings sheet, and the label of the gear that opens it."),
+                        action: { showsSettings = true }
+                    )
+                    .transition(.opacity)
                 }
                 Spacer()
             }
