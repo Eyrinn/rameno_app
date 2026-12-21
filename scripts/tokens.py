@@ -5,11 +5,18 @@
 
 """Generate Tokens.swift from the design tokens.
 
-The tokens are W3C DTCG JSON files exported from the variables of the Figma design:
+The tokens are W3C DTCG JSON files exported from the Figma design: its variables, its
+text styles and its effect styles.
 
     Packages/DesignSystem/tokens/primitives.tokens.json
     Packages/DesignSystem/tokens/theme-light.tokens.json
     Packages/DesignSystem/tokens/theme-dark.tokens.json
+    Packages/DesignSystem/tokens/text-styles.tokens.json
+    Packages/DesignSystem/tokens/effect-styles.tokens.json
+
+A text style is a `typography` token. Its `lineHeight` is a dimension in px, as Figma
+gives it, and a style with no `lineHeight` keeps the font's own line height, which Figma
+calls "auto". An effect style is a `shadow` token with one drop shadow.
 
 Usage:
 
@@ -80,9 +87,49 @@ def color(value):
     return f"SwiftUI.Color(.sRGB, red: {r} / 255, green: {g} / 255, blue: {b} / 255, opacity: {a} / 255)"
 
 
+def pixels(value, what):
+    """The number of a px dimension, such as the size of a text style."""
+    if not isinstance(value, dict) or value.get("unit") != "px":
+        raise ValueError(f"{what} must be a dimension in px, not {value!r}")
+    return value["value"]
+
+
+def typography(value):
+    weight = value["fontWeight"]
+    if weight not in range(100, 1000, 100):
+        raise ValueError(f"unsupported font weight {weight!r}")
+    line_height = value.get("lineHeight")
+    line_height = "nil" if line_height is None else number(pixels(line_height, "lineHeight"))
+    return (
+        "DesignTextStyle("
+        f"family: {json.dumps(value['fontFamily'], ensure_ascii=True)}, "
+        f"weight: {weight}, "
+        f"size: {number(pixels(value['fontSize'], 'fontSize'))}, "
+        f"lineHeight: {line_height}, "
+        f"tracking: {number(pixels(value['letterSpacing'], 'letterSpacing'))})"
+    )
+
+
+def shadow(value):
+    if isinstance(value, list):
+        raise ValueError("a shadow token holds one shadow, not a list")
+    return (
+        "DesignShadow("
+        f"color: {color(value['color'])}, "
+        f"x: {number(pixels(value['offsetX'], 'offsetX'))}, "
+        f"y: {number(pixels(value['offsetY'], 'offsetY'))}, "
+        f"blur: {number(pixels(value['blur'], 'blur'))}, "
+        f"spread: {number(pixels(value['spread'], 'spread'))})"
+    )
+
+
 def swift_value(token):
     kind = token["$type"]
     value = token["$value"]
+    if kind == "typography":
+        return "DesignTextStyle", typography(value)
+    if kind == "shadow":
+        return "DesignShadow", shadow(value)
     if kind == "color":
         return "SwiftUI.Color", color(value)
     if kind in ("dimension", "duration"):
@@ -162,11 +209,33 @@ def theme_struct(light, dark):
     return out
 
 
+def styles_extension(tokens, kind, swift_type, summary):
+    """An extension of `swift_type` with one static member per style, named by its path."""
+    out = [f"/// {summary}", f"extension {swift_type} {{"]
+    for path, token in flatten(tokens):
+        if token["$type"] != kind:
+            raise ValueError(f"{'/'.join(path)} is a {token['$type']!r} token, not {kind!r}")
+        _, value = swift_value(token)
+        if "$description" in token:
+            out.append(f"    /// {token['$description']}")
+        out.append(f"    public static let {identifier(path)} = {value}")
+    out.append("}")
+    return out
+
+
 def generate():
     lines = [HEADER]
     lines.extend(primitives_enum(load("primitives")))
     lines.append("")
     lines.extend(theme_struct(load("theme-light"), load("theme-dark")))
+    lines.append("")
+    lines.extend(styles_extension(
+        load("text-styles"), "typography", "DesignTextStyle", "The text styles of the design.",
+    ))
+    lines.append("")
+    lines.extend(styles_extension(
+        load("effect-styles"), "shadow", "DesignShadow", "The effect styles of the design.",
+    ))
     return "\n".join(lines) + "\n"
 
 

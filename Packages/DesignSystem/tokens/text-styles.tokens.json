@@ -1,0 +1,359 @@
+{
+  "display": {
+    "prompt": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "New York",
+        "fontWeight": 600,
+        "fontSize": {
+          "value": 28,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 33.6,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "sheet-title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "New York",
+        "fontWeight": 600,
+        "fontSize": {
+          "value": 22,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 26.4,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "brand-title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "New York",
+        "fontWeight": 600,
+        "fontSize": {
+          "value": 20,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "card-title": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "New York",
+        "fontWeight": 600,
+        "fontSize": {
+          "value": 18,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "text": {
+    "body": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 400,
+        "fontSize": {
+          "value": 17,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "body-strong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 600,
+        "fontSize": {
+          "value": 17,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "settings-row": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 400,
+        "fontSize": {
+          "value": 17,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 21.25,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "hint": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 400,
+        "fontSize": {
+          "value": 15,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 20.25,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "sheet-overview": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 400,
+        "fontSize": {
+          "value": 15,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 21.75,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "callout": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 400,
+        "fontSize": {
+          "value": 15,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "button": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 600,
+        "fontSize": {
+          "value": 15,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "brand-hint": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 400,
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 19.6,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "button-compact": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 600,
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "details": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 400,
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "section-label": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 600,
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0.48,
+          "unit": "px"
+        }
+      }
+    },
+    "badge": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 700,
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "caption": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 400,
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "caption-strong": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 600,
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "ios": {
+    "headline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 600,
+        "fontSize": {
+          "value": 17,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 22,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "subheadline": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 400,
+        "fontSize": {
+          "value": 15,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 20,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    },
+    "footnote": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "SF Pro Text",
+        "fontWeight": 400,
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "lineHeight": {
+          "value": 18,
+          "unit": "px"
+        },
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      }
+    }
+  }
+}

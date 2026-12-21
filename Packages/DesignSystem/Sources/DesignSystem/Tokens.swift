@@ -82,9 +82,19 @@ public enum Primitives {
         /// In points.
         public static let _2: CGFloat = 2
         /// In points.
+        public static let _3: CGFloat = 3
+        /// In points.
         public static let _4: CGFloat = 4
         /// In points.
+        public static let _5: CGFloat = 5
+        /// In points.
+        public static let _6: CGFloat = 6
+        /// In points.
         public static let _8: CGFloat = 8
+        /// In points.
+        public static let _9: CGFloat = 9
+        /// In points.
+        public static let _10: CGFloat = 10
         /// In points.
         public static let _12: CGFloat = 12
         /// In points.
@@ -108,6 +118,8 @@ public enum Primitives {
         public static let _12: CGFloat = 12
         /// In points.
         public static let _16: CGFloat = 16
+        /// In points.
+        public static let _20: CGFloat = 20
         /// In points.
         public static let _24: CGFloat = 24
         /// In points.
@@ -171,13 +183,17 @@ public struct ThemeTokens: Sendable {
     public let textAccent: SwiftUI.Color
     public let textOnAccent: SwiftUI.Color
     public let textOnBrand: SwiftUI.Color
+    public let textOnBrandSecondary: SwiftUI.Color
+    public let textOnWatched: SwiftUI.Color
     public let accentFill: SwiftUI.Color
     public let accentFillPressed: SwiftUI.Color
     public let accentTint: SwiftUI.Color
+    public let accentTintPressed: SwiftUI.Color
     public let statusWatched: SwiftUI.Color
     public let statusDestructive: SwiftUI.Color
     public let statusWatchedTint: SwiftUI.Color
     public let statusDestructiveTint: SwiftUI.Color
+    public let statusWatchedRing: SwiftUI.Color
     public let borderSubtle: SwiftUI.Color
     public let borderStrong: SwiftUI.Color
     public let chipFill: SwiftUI.Color
@@ -192,6 +208,10 @@ public struct ThemeTokens: Sendable {
     public let posterTint: SwiftUI.Color
     public let posterMat: SwiftUI.Color
     public let posterFilter: String
+    public let iconOnBrand: SwiftUI.Color
+    public let indicatorFill: SwiftUI.Color
+    public let indicatorRing: SwiftUI.Color
+    public let toastFill: SwiftUI.Color
     /// In points.
     /// Compact (375): 16
     public let layoutMargin: CGFloat
@@ -210,13 +230,17 @@ public struct ThemeTokens: Sendable {
         textAccent: SwiftUI.Color(.sRGB, red: 138 / 255, green: 90 / 255, blue: 11 / 255, opacity: 255 / 255),
         textOnAccent: SwiftUI.Color(.sRGB, red: 3 / 255, green: 25 / 255, blue: 38 / 255, opacity: 255 / 255),
         textOnBrand: SwiftUI.Color(.sRGB, red: 255 / 255, green: 251 / 255, blue: 242 / 255, opacity: 255 / 255),
+        textOnBrandSecondary: SwiftUI.Color(.sRGB, red: 231 / 255, green: 176 / 255, blue: 167 / 255, opacity: 255 / 255),
+        textOnWatched: SwiftUI.Color(.sRGB, red: 246 / 255, green: 240 / 255, blue: 226 / 255, opacity: 255 / 255),
         accentFill: SwiftUI.Color(.sRGB, red: 242 / 255, green: 181 / 255, blue: 68 / 255, opacity: 255 / 255),
         accentFillPressed: SwiftUI.Color(.sRGB, red: 224 / 255, green: 154 / 255, blue: 34 / 255, opacity: 255 / 255),
         accentTint: SwiftUI.Color(.sRGB, red: 224 / 255, green: 154 / 255, blue: 34 / 255, opacity: 46 / 255),
+        accentTintPressed: SwiftUI.Color(.sRGB, red: 224 / 255, green: 154 / 255, blue: 34 / 255, opacity: 77 / 255),
         statusWatched: SwiftUI.Color(.sRGB, red: 57 / 255, green: 79 / 255, blue: 73 / 255, opacity: 255 / 255),
         statusDestructive: SwiftUI.Color(.sRGB, red: 199 / 255, green: 51 / 255, blue: 58 / 255, opacity: 255 / 255),
         statusWatchedTint: SwiftUI.Color(.sRGB, red: 57 / 255, green: 79 / 255, blue: 73 / 255, opacity: 31 / 255),
         statusDestructiveTint: SwiftUI.Color(.sRGB, red: 199 / 255, green: 51 / 255, blue: 58 / 255, opacity: 26 / 255),
+        statusWatchedRing: SwiftUI.Color(.sRGB, red: 57 / 255, green: 79 / 255, blue: 73 / 255, opacity: 71 / 255),
         borderSubtle: SwiftUI.Color(.sRGB, red: 234 / 255, green: 225 / 255, blue: 204 / 255, opacity: 255 / 255),
         borderStrong: SwiftUI.Color(.sRGB, red: 217 / 255, green: 204 / 255, blue: 176 / 255, opacity: 255 / 255),
         chipFill: SwiftUI.Color(.sRGB, red: 234 / 255, green: 225 / 255, blue: 204 / 255, opacity: 255 / 255),
@@ -231,6 +255,10 @@ public struct ThemeTokens: Sendable {
         posterTint: SwiftUI.Color(.sRGB, red: 242 / 255, green: 181 / 255, blue: 68 / 255, opacity: 26 / 255),
         posterMat: SwiftUI.Color(.sRGB, red: 255 / 255, green: 251 / 255, blue: 242 / 255, opacity: 255 / 255),
         posterFilter: "saturate(0.82) contrast(1.03)",
+        iconOnBrand: SwiftUI.Color(.sRGB, red: 255 / 255, green: 251 / 255, blue: 242 / 255, opacity: 255 / 255),
+        indicatorFill: SwiftUI.Color(.sRGB, red: 255 / 255, green: 251 / 255, blue: 242 / 255, opacity: 255 / 255),
+        indicatorRing: SwiftUI.Color(.sRGB, red: 214 / 255, green: 227 / 255, blue: 234 / 255, opacity: 255 / 255),
+        toastFill: SwiftUI.Color(.sRGB, red: 255 / 255, green: 251 / 255, blue: 242 / 255, opacity: 255 / 255),
         layoutMargin: 20
     )
 
@@ -248,13 +276,17 @@ public struct ThemeTokens: Sendable {
         textAccent: SwiftUI.Color(.sRGB, red: 246 / 255, green: 201 / 255, blue: 100 / 255, opacity: 255 / 255),
         textOnAccent: SwiftUI.Color(.sRGB, red: 3 / 255, green: 25 / 255, blue: 38 / 255, opacity: 255 / 255),
         textOnBrand: SwiftUI.Color(.sRGB, red: 255 / 255, green: 251 / 255, blue: 242 / 255, opacity: 255 / 255),
+        textOnBrandSecondary: SwiftUI.Color(.sRGB, red: 231 / 255, green: 176 / 255, blue: 167 / 255, opacity: 255 / 255),
+        textOnWatched: SwiftUI.Color(.sRGB, red: 3 / 255, green: 25 / 255, blue: 38 / 255, opacity: 255 / 255),
         accentFill: SwiftUI.Color(.sRGB, red: 242 / 255, green: 181 / 255, blue: 68 / 255, opacity: 255 / 255),
         accentFillPressed: SwiftUI.Color(.sRGB, red: 224 / 255, green: 154 / 255, blue: 34 / 255, opacity: 255 / 255),
         accentTint: SwiftUI.Color(.sRGB, red: 242 / 255, green: 181 / 255, blue: 68 / 255, opacity: 41 / 255),
+        accentTintPressed: SwiftUI.Color(.sRGB, red: 242 / 255, green: 181 / 255, blue: 68 / 255, opacity: 71 / 255),
         statusWatched: SwiftUI.Color(.sRGB, red: 155 / 255, green: 183 / 255, blue: 173 / 255, opacity: 255 / 255),
         statusDestructive: SwiftUI.Color(.sRGB, red: 236 / 255, green: 95 / 255, blue: 100 / 255, opacity: 255 / 255),
         statusWatchedTint: SwiftUI.Color(.sRGB, red: 155 / 255, green: 183 / 255, blue: 173 / 255, opacity: 41 / 255),
         statusDestructiveTint: SwiftUI.Color(.sRGB, red: 236 / 255, green: 95 / 255, blue: 100 / 255, opacity: 36 / 255),
+        statusWatchedRing: SwiftUI.Color(.sRGB, red: 155 / 255, green: 183 / 255, blue: 173 / 255, opacity: 77 / 255),
         borderSubtle: SwiftUI.Color(.sRGB, red: 18 / 255, green: 48 / 255, blue: 63 / 255, opacity: 255 / 255),
         borderStrong: SwiftUI.Color(.sRGB, red: 31 / 255, green: 63 / 255, blue: 81 / 255, opacity: 255 / 255),
         chipFill: SwiftUI.Color(.sRGB, red: 18 / 255, green: 48 / 255, blue: 63 / 255, opacity: 255 / 255),
@@ -269,6 +301,45 @@ public struct ThemeTokens: Sendable {
         posterTint: SwiftUI.Color(.sRGB, red: 3 / 255, green: 25 / 255, blue: 38 / 255, opacity: 41 / 255),
         posterMat: SwiftUI.Color(.sRGB, red: 246 / 255, green: 240 / 255, blue: 226 / 255, opacity: 255 / 255),
         posterFilter: "saturate(0.8) brightness(0.92) contrast(1.05)",
+        iconOnBrand: SwiftUI.Color(.sRGB, red: 246 / 255, green: 240 / 255, blue: 226 / 255, opacity: 255 / 255),
+        indicatorFill: SwiftUI.Color(.sRGB, red: 18 / 255, green: 48 / 255, blue: 63 / 255, opacity: 158 / 255),
+        indicatorRing: SwiftUI.Color(.sRGB, red: 246 / 255, green: 240 / 255, blue: 226 / 255, opacity: 26 / 255),
+        toastFill: SwiftUI.Color(.sRGB, red: 18 / 255, green: 48 / 255, blue: 63 / 255, opacity: 235 / 255),
         layoutMargin: 20
     )
+}
+
+/// The text styles of the design.
+extension DesignTextStyle {
+    public static let displayPrompt = DesignTextStyle(family: "New York", weight: 600, size: 28, lineHeight: 33.6, tracking: 0)
+    public static let displaySheetTitle = DesignTextStyle(family: "New York", weight: 600, size: 22, lineHeight: 26.4, tracking: 0)
+    public static let displayBrandTitle = DesignTextStyle(family: "New York", weight: 600, size: 20, lineHeight: nil, tracking: 0)
+    public static let displayCardTitle = DesignTextStyle(family: "New York", weight: 600, size: 18, lineHeight: nil, tracking: 0)
+    public static let textBody = DesignTextStyle(family: "SF Pro Text", weight: 400, size: 17, lineHeight: nil, tracking: 0)
+    public static let textBodyStrong = DesignTextStyle(family: "SF Pro Text", weight: 600, size: 17, lineHeight: nil, tracking: 0)
+    public static let textSettingsRow = DesignTextStyle(family: "SF Pro Text", weight: 400, size: 17, lineHeight: 21.25, tracking: 0)
+    public static let textHint = DesignTextStyle(family: "SF Pro Text", weight: 400, size: 15, lineHeight: 20.25, tracking: 0)
+    public static let textSheetOverview = DesignTextStyle(family: "SF Pro Text", weight: 400, size: 15, lineHeight: 21.75, tracking: 0)
+    public static let textCallout = DesignTextStyle(family: "SF Pro Text", weight: 400, size: 15, lineHeight: nil, tracking: 0)
+    public static let textButton = DesignTextStyle(family: "SF Pro Text", weight: 600, size: 15, lineHeight: nil, tracking: 0)
+    public static let textBrandHint = DesignTextStyle(family: "SF Pro Text", weight: 400, size: 14, lineHeight: 19.6, tracking: 0)
+    public static let textButtonCompact = DesignTextStyle(family: "SF Pro Text", weight: 600, size: 14, lineHeight: nil, tracking: 0)
+    public static let textDetails = DesignTextStyle(family: "SF Pro Text", weight: 400, size: 13, lineHeight: nil, tracking: 0)
+    public static let textSectionLabel = DesignTextStyle(family: "SF Pro Text", weight: 600, size: 12, lineHeight: nil, tracking: 0.48)
+    public static let textBadge = DesignTextStyle(family: "SF Pro Text", weight: 700, size: 12, lineHeight: nil, tracking: 0)
+    public static let textCaption = DesignTextStyle(family: "SF Pro Text", weight: 400, size: 12, lineHeight: nil, tracking: 0)
+    public static let textCaptionStrong = DesignTextStyle(family: "SF Pro Text", weight: 600, size: 12, lineHeight: nil, tracking: 0)
+    public static let iosHeadline = DesignTextStyle(family: "SF Pro Text", weight: 600, size: 17, lineHeight: 22, tracking: 0)
+    public static let iosSubheadline = DesignTextStyle(family: "SF Pro Text", weight: 400, size: 15, lineHeight: 20, tracking: 0)
+    public static let iosFootnote = DesignTextStyle(family: "SF Pro Text", weight: 400, size: 13, lineHeight: 18, tracking: 0)
+}
+
+/// The effect styles of the design.
+extension DesignShadow {
+    public static let shadowLightComposer = DesignShadow(color: SwiftUI.Color(.sRGB, red: 3 / 255, green: 25 / 255, blue: 38 / 255, opacity: 31 / 255), x: 0, y: 8, blur: 24, spread: 0)
+    public static let shadowLightPassepartout = DesignShadow(color: SwiftUI.Color(.sRGB, red: 69 / 255, green: 23 / 255, blue: 16 / 255, opacity: 46 / 255), x: 0, y: 8, blur: 20, spread: 0)
+    public static let shadowDarkComposer = DesignShadow(color: SwiftUI.Color(.sRGB, red: 3 / 255, green: 25 / 255, blue: 38 / 255, opacity: 89 / 255), x: 0, y: 8, blur: 24, spread: 0)
+    public static let shadowDarkPassepartout = DesignShadow(color: SwiftUI.Color(.sRGB, red: 0 / 255, green: 0 / 255, blue: 0 / 255, opacity: 89 / 255), x: 0, y: 8, blur: 20, spread: 0)
+    public static let shadowSheet = DesignShadow(color: SwiftUI.Color(.sRGB, red: 3 / 255, green: 25 / 255, blue: 38 / 255, opacity: 77 / 255), x: 0, y: -8, blur: 40, spread: 0)
+    public static let shadowKnob = DesignShadow(color: SwiftUI.Color(.sRGB, red: 3 / 255, green: 25 / 255, blue: 38 / 255, opacity: 64 / 255), x: 0, y: 2, blur: 4, spread: 0)
 }
