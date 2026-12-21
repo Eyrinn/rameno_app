@@ -21,47 +21,59 @@ struct FolderRowView: View {
         let theme = ThemeTokens.forScheme(scheme)
         HStack(alignment: .top, spacing: Primitives.Space._12) {
             Poster(url: row.posterURL, width: 56)
-            VStack(alignment: .leading, spacing: 3) {
+            VStack(alignment: .leading, spacing: Primitives.Space._3) {
                 title
-                    .font(.system(size: 17, weight: .semibold))
+                    .textStyle(.textBodyStrong)
                     .foregroundStyle(theme.textPrimary)
                     .lineLimit(1)
                     .truncationMode(.tail)
                 if !row.detailsLine.isEmpty {
                     Text(verbatim: row.detailsLine)
-                        .font(.system(size: 13))
+                        .textStyle(.textDetails)
                         .foregroundStyle(theme.textSecondary)
                         .lineLimit(1)
                 }
                 if let overview = row.overview {
-                    // The design sets the overview on a 20 pt line.
                     Text(verbatim: overview)
-                        .font(.system(size: 15))
-                        .lineSpacing(2)
-                        .padding(.vertical, 1)
+                        .textStyle(.iosSubheadline)
                         .foregroundStyle(theme.textSecondary)
                         .lineLimit(2)
                 }
                 if row.isWatched || row.castLine != nil {
                     HStack(spacing: Primitives.Space._8) {
                         if row.isWatched {
-                            WatchedBadge()
+                            Badge(
+                                title: Text("Watched", comment: "Mark on a folder row whose title is watched, and its VoiceOver value."),
+                                icon: "IconCheck8",
+                                kind: .watched
+                            )
+                            .accessibilityHidden(true)
                         }
                         if let cast = row.castLine {
+                            // The cast takes the space the badge leaves, and ends with an
+                            // ellipsis before the controls.
                             Text(verbatim: cast)
-                                .font(.system(size: 12))
+                                .textStyle(.textCaption)
                                 .foregroundStyle(theme.textTertiary)
                                 .lineLimit(1)
+                                .truncationMode(.tail)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(spacing: Primitives.Space._4) {
+            // The toggle sits at the top of the row and the delete control at the bottom.
+            VStack(spacing: 0) {
                 WatchedToggle(isWatched: row.isWatched, action: toggleWatched)
+                Spacer(minLength: Primitives.Space._8)
                 DeleteButton(action: delete)
             }
+            .frame(width: RowControl.drawnSize)
+            .frame(maxHeight: .infinity)
         }
+        // The controls column takes the height of the tallest column beside it.
+        .fixedSize(horizontal: false, vertical: true)
         .padding(Primitives.Space._12)
         .background {
             // A title that is not watched has no card; a watched one is tinted.
@@ -70,7 +82,7 @@ struct FolderRowView: View {
                     .fill(theme.statusWatchedTint)
                     .overlay(
                         RoundedRectangle(cornerRadius: Primitives.Radius._16, style: .continuous)
-                            .strokeBorder(DesignValues.watchedRowBorder(scheme), lineWidth: 1)
+                            .strokeBorder(theme.statusWatchedRing, lineWidth: 1)
                     )
             }
         }
@@ -116,28 +128,24 @@ struct FolderRowView: View {
     }
 }
 
-/// The watched badge before the cast of a watched row.
-private struct WatchedBadge: View {
-    @Environment(\.colorScheme) private var scheme
+/// The size of a folder row's controls: drawn 32 points across, as the design draws
+/// them, and taking touches 44 points across, Apple's smallest touch target.
+private enum RowControl {
+    static let drawnSize: CGFloat = 32
+    static let touchSize: CGFloat = 44
+}
 
-    var body: some View {
-        let theme = ThemeTokens.forScheme(scheme)
-        // The badge's text and icon take the other theme's primary text color.
-        let inverse = ThemeTokens.forScheme(scheme == .dark ? .light : .dark)
-        // The light frame pads the badge by 9 with a gap of 5, the dark frame by 8 and 4.
-        let isDark = scheme == .dark
-        HStack(spacing: isDark ? Primitives.Space._4 : 5) {
-            DesignIcon(name: "IconCheck8", size: 8)
-            Text("Watched", comment: "Mark on a folder row whose title is watched, and its VoiceOver value.")
-                .font(.system(size: 12, weight: .bold))
-                .lineLimit(1)
-        }
-        .foregroundStyle(inverse.textPrimary)
-        .padding(.horizontal, isDark ? Primitives.Space._8 : 9)
-        .frame(height: 24)
-        .background(theme.statusWatched, in: Capsule())
-        .fixedSize()
-        .accessibilityHidden(true)
+extension View {
+    /// Draws the view as a row control: `RowControl.drawnSize` across in the layout, with
+    /// a touch area of `RowControl.touchSize` across around the same center.
+    fileprivate func rowControlFrame() -> some View {
+        let overhang = (RowControl.touchSize - RowControl.drawnSize) / 2
+        return frame(width: RowControl.drawnSize, height: RowControl.drawnSize)
+            .frame(width: RowControl.touchSize, height: RowControl.touchSize)
+            .contentShape(Rectangle())
+            // The touch area reaches past the drawn control on every side, but the layout
+            // keeps only the drawn size.
+            .padding(-overhang)
     }
 }
 
@@ -149,11 +157,10 @@ private struct WatchedToggle: View {
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
-        let inverse = ThemeTokens.forScheme(scheme == .dark ? .light : .dark)
         Button(action: action) {
             DesignIcon(name: "IconCheck12", size: 12)
-                .foregroundStyle(isWatched ? inverse.textPrimary : theme.textTertiary)
-                .frame(width: 30, height: 30)
+                .foregroundStyle(isWatched ? theme.textOnWatched : theme.textTertiary)
+                .frame(width: RowControl.drawnSize, height: RowControl.drawnSize)
                 .background {
                     if isWatched {
                         Circle().fill(theme.statusWatched)
@@ -161,8 +168,7 @@ private struct WatchedToggle: View {
                         Circle().strokeBorder(theme.borderStrong, lineWidth: 1.5)
                     }
                 }
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+                .rowControlFrame()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(
@@ -183,8 +189,7 @@ private struct DeleteButton: View {
         Button(action: action) {
             DesignIcon(name: "IconTrash16", size: 16)
                 .foregroundStyle(theme.textTertiary)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+                .rowControlFrame()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(Text("Delete", comment: "Control on a folder row that removes the title from the folder, and its VoiceOver action."))
