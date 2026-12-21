@@ -28,7 +28,7 @@ struct FolderView: View {
                         .padding(.top, Primitives.Space._32)
                 } else if !model.rows.isEmpty {
                     summary
-                        .font(.system(size: 13))
+                        .textStyle(.textDetails)
                         .foregroundStyle(theme.textSecondary)
                         .padding(.top, Primitives.Space._8)
                     LazyVStack(spacing: 0) {
@@ -96,17 +96,17 @@ private struct FolderTab: View {
         let theme = ThemeTokens.forScheme(scheme)
         // The selected tab is drawn in the other theme's colors, as the design shows it.
         let inverse = ThemeTokens.forScheme(scheme == .dark ? .light : .dark)
-        HStack(spacing: 6) {
+        HStack(spacing: Primitives.Space._6) {
             Text("My folder", comment: "Name of the personal folder the app creates on its first launch.")
-                .font(.system(size: 15, weight: .semibold))
+                .textStyle(.textButton)
             Text(count, format: .number)
-                .font(.system(size: 12, weight: .semibold))
+                .textStyle(.textCaptionStrong)
                 .opacity(0.7)
         }
         .foregroundStyle(inverse.textPrimary)
         .lineLimit(1)
-        .padding(.horizontal, 14)
-        .frame(height: 40)
+        // The design pads the tab by 12 on every side.
+        .padding(Primitives.Space._12)
         .background(theme.bgInverse, in: Capsule())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isSelected)
