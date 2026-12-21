@@ -194,7 +194,12 @@ private struct HomePrompt: View {
 }
 
 /// The search field at the bottom of Home, as the design's composer: the search icon, the
-/// query, and the clear button, or the loading dots while a search runs.
+/// query and the clear button while a person types, and the query with the shimmering
+/// loading dots, and no icon or button, while a search runs.
+///
+/// While the field is edited, it scrolls so that the cursor and the end of the query stay
+/// in view; without focus, a long query ends with an ellipsis. The query never runs under
+/// the clear button, which takes its own place in the row.
 private struct SearchField: View {
     @Binding var query: String
     var focused: FocusState<Bool>.Binding
@@ -202,24 +207,30 @@ private struct SearchField: View {
     let submit: () -> Void
     @Environment(\.colorScheme) private var scheme
 
-    /// The clear button is 32 points wide in a 44 point hit target.
-    private static let clearInset: CGFloat = (44 - 32) / 2
+    /// The height of the composer in the design.
+    private static let height: CGFloat = 52
+    /// The width and height of the clear button in the design.
+    private static let clearSize: CGFloat = 32
+    /// The clear button takes touches in a 44-point square around its 32 points.
+    private static let clearInset: CGFloat = (44 - clearSize) / 2
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
         let showsClear = !isSearching && !query.isEmpty
-        HStack(spacing: DesignValues.composerSpacing) {
-            DesignIcon(name: "IconSearch12", size: 12)
-                .foregroundStyle(theme.textSecondary)
-                .accessibilityHidden(true)
+        HStack(spacing: Primitives.Space._10) {
+            if !isSearching {
+                DesignIcon(name: "IconSearch12", size: 12)
+                    .foregroundStyle(theme.textSecondary)
+                    .accessibilityHidden(true)
+            }
             TextField(
                 text: $query,
-                prompt: Text("Title of a film or series", comment: "Placeholder of the search field on Home.")
+                prompt: Text("Film, series or mood", comment: "Placeholder of the search field on Home.")
                     .foregroundStyle(theme.textTertiary)
             ) {
                 Text("Search", comment: "VoiceOver label of the search field on Home.")
             }
-            .font(.system(size: 17))
+            .textStyle(.textBody)
             .foregroundStyle(theme.textPrimary)
             .tint(theme.accentFill)
             .focused(focused)
@@ -227,36 +238,82 @@ private struct SearchField: View {
             .autocorrectionDisabled()
             .onSubmit(submit)
             if isSearching {
-                DesignValues.loadingGradient(scheme)
-                    .frame(width: 16, height: 16)
-                    .mask(DesignIcon(name: "IconLoading16", size: 16))
-                    .accessibilityElement()
-                    .accessibilityLabel(Text("Searching…", comment: "Shown on Home while a title search runs."))
+                LoadingDots()
             } else if showsClear {
                 Button {
                     query = ""
                 } label: {
                     DesignIcon(name: "Close", size: 8)
                         .foregroundStyle(theme.textSecondary)
-                        .frame(width: 32, height: 32)
+                        .frame(width: Self.clearSize, height: Self.clearSize)
                         .background(theme.chipFill, in: Circle())
-                        .frame(width: 44, height: 44)
+                        .padding(Self.clearInset)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(.leading, -Self.clearInset)
+                // The touch area reaches past the button without moving it.
+                .padding(.horizontal, -Self.clearInset)
                 .accessibilityLabel(Text("Clear", comment: "Button in the search field on Home that clears the query."))
             }
         }
-        .padding(.leading, DesignValues.composerLeading(scheme))
-        .padding(
-            .trailing,
-            showsClear ? DesignValues.composerTrailing(scheme) - Self.clearInset : Primitives.Space._16
-        )
-        .frame(height: 52)
+        .padding(.leading, Primitives.Space._16)
+        // The design leaves 8 points after the clear button, and 16 after the query when
+        // nothing follows it.
+        .padding(.trailing, showsClear ? Primitives.Space._8 : Primitives.Space._16)
+        .frame(height: Self.height)
         .background(theme.materialChrome, in: Capsule())
         .overlay(Capsule().strokeBorder(theme.materialChromeStroke, lineWidth: 1))
-        .shadow(color: DesignValues.composerShadow(scheme), radius: 12, x: 0, y: 8)
+        .shadow(DesignShadow.composer(scheme))
+    }
+}
+
+/// The design's three loading dots in the search field while a search runs. A band of
+/// light moves along them from left to right, one cycle every 2 seconds. With Reduce
+/// Motion on, the dots stay still, as at the start of the cycle.
+struct LoadingDots: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// When the dots appeared. The cycle starts there.
+    @State private var start = Date()
+
+    /// The width and height of the dots in the design.
+    static let size: CGFloat = 16
+    /// The width of the band of light in the design.
+    static let bandWidth: CGFloat = 64
+    /// The length of one cycle, in seconds.
+    static let cycle: TimeInterval = 2
+    /// When, in each cycle, the band jumps back to the left of the dots, in seconds.
+    static let jump: TimeInterval = 4.0 / 3.0
+    /// How fast the band moves, in points per second: 32 points before the jump, and 16
+    /// after it.
+    static let speed: CGFloat = 24
+
+    var body: some View {
+        TimelineView(.animation(paused: reduceMotion)) { context in
+            let offset = reduceMotion ? 0 : Self.bandCenter(after: context.date.timeIntervalSince(start))
+            DesignValues.loadingBand(scheme)
+                .frame(width: Self.bandWidth, height: Self.size)
+                // The band is centered on the dots' frame; this puts its center `offset`
+                // points from the frame's left edge.
+                .offset(x: offset - Self.size / 2)
+                .frame(width: Self.size, height: Self.size)
+                .mask(DesignIcon(name: "IconLoading16", size: Self.size))
+        }
+        .frame(width: Self.size, height: Self.size)
+        .accessibilityElement()
+        .accessibilityLabel(Text("Searching…", comment: "Shown on Home while a title search runs."))
+    }
+
+    /// Where the brightest part of the band is, in points from the left edge of the dots,
+    /// `elapsed` seconds after they appeared. It moves from 0 to 32 in the first 4/3 of a
+    /// second, past every dot, then jumps to −16, where all three dots are pale, and moves
+    /// back to 0 by the end of the cycle.
+    static func bandCenter(after elapsed: TimeInterval) -> CGFloat {
+        let time = max(0, elapsed).truncatingRemainder(dividingBy: cycle)
+        if time < jump {
+            return speed * time
+        }
+        return -speed * (cycle - time)
     }
 }
 

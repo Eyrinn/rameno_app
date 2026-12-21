@@ -731,6 +731,23 @@
         }
       }
     },
+    "Film, series or mood" : {
+      "comment" : "Placeholder of the search field on Home.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Film, series or mood"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фільм, серіал або настрій"
+          }
+        }
+      }
+    },
     "Find a film" : {
       "comment" : "Button on the random screen. It goes to Home, where search starts.",
       "localizations" : {
@@ -1633,23 +1650,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Збіги за назвою"
-          }
-        }
-      }
-    },
-    "Title of a film or series" : {
-      "comment" : "Placeholder of the search field on Home.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Title of a film or series"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Назва фільму або серіалу"
           }
         }
       }
