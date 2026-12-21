@@ -131,8 +131,7 @@ private struct SearchResultsCard: View {
                     Spacer(minLength: 0)
                     VStack(alignment: .leading, spacing: Primitives.Space._4) {
                         Text("Title matches", comment: "Label above the results of a title search on Home.")
-                            .font(.system(size: 12, weight: .semibold))
-                            .tracking(DesignValues.sectionLabelTracking)
+                            .textStyle(.textSectionLabel)
                             .textCase(.uppercase)
                             .foregroundStyle(theme.textTertiary)
                             .padding(.vertical, Primitives.Space._4)
@@ -177,15 +176,14 @@ private struct HomePrompt: View {
             Image("Logo")
                 .accessibilityHidden(true)
             Text("What shall we watch?", comment: "The prompt on Home while nothing has been searched.")
-                .font(.system(size: 28, weight: .semibold, design: .serif))
+                .textStyle(.displayPrompt)
                 .foregroundStyle(theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(
                 "A title, an actor or a mood, by text or by voice",
                 comment: "The hint under the prompt on Home."
             )
-            .font(.system(size: 15))
-            .lineSpacing(Primitives.Space._2)
+            .textStyle(.textHint)
             .foregroundStyle(theme.textSecondary)
         }
         .multilineTextAlignment(.center)
