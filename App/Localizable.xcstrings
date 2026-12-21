@@ -1059,6 +1059,23 @@
         }
       }
     },
+    "No connection" : {
+      "comment" : "Title of the card on Home when a title search fails while the device is offline.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає з’єднання"
+          }
+        }
+      }
+    },
     "No connection. The overview and the cast show when the app is online." : {
       "comment" : "Shown on the title sheet in place of the overview when the details of the title could not be fetched.",
       "localizations" : {
@@ -1332,7 +1349,7 @@
       }
     },
     "Search is unavailable" : {
-      "comment" : "Title of the card on Home when there is no connection or the search service cannot answer.",
+      "comment" : "Title of the card on Home when a title search fails while the device is online.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1344,6 +1361,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пошук недоступний"
+          }
+        }
+      }
+    },
+    "Search is unavailable. The folder and random pick still work." : {
+      "comment" : "Hint on the card on Home when a title search fails while the device is offline.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search is unavailable. The folder and random pick still work."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошук недоступний. Тека й рандом працюють."
           }
         }
       }
@@ -1501,23 +1535,6 @@
         }
       }
     },
-    "The folder and random pick still work" : {
-      "comment" : "Hint on the card on Home when there is no connection or the search service cannot answer.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The folder and random pick still work"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тека й рандом працюють"
-          }
-        }
-      }
-    },
     "The folder is empty" : {
       "comment" : "Title of the empty folder card.",
       "localizations" : {
@@ -1531,6 +1548,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тека порожня"
+          }
+        }
+      }
+    },
+    "The search service does not answer. The folder and random pick still work." : {
+      "comment" : "Hint on the card on Home when a title search fails while the device is online.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The search service does not answer. The folder and random pick still work."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сервіс пошуку не відповідає. Тека й рандом працюють."
           }
         }
       }
@@ -1637,6 +1671,23 @@
         }
       }
     },
+    "Try again" : {
+      "comment" : "Button on the card on Home that runs the failed title search again.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спробувати ще"
+          }
+        }
+      }
+    },
     "Try again." : {
       "comment" : "Message of the error after the folder export failed.",
       "localizations" : {
@@ -1654,19 +1705,19 @@
         }
       }
     },
-    "Try another title" : {
+    "Try another title or describe the plot in words." : {
       "comment" : "Hint on the card on Home when a title search finds nothing.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Try another title"
+            "value" : "Try another title or describe the plot in words."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Спробуй іншу назву"
+            "value" : "Спробуй іншу назву або опиши сюжет словами."
           }
         }
       }

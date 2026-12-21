@@ -58,22 +58,41 @@ struct HomeView: View {
                 open: open
             )
         case .noResults:
-            // The design has no frame for this state; it is the empty-state component.
             stateCard {
                 EmptyStateCard(
-                    icon: Image("IconSearch12"),
+                    icon: Image(systemName: "magnifyingglass"),
                     title: Text("Nothing found", comment: "Title of the card on Home when a title search finds nothing."),
-                    hint: Text("Try another title", comment: "Hint on the card on Home when a title search finds nothing."),
+                    hint: Text(
+                        "Try another title or describe the plot in words.",
+                        comment: "Hint on the card on Home when a title search finds nothing."
+                    ),
+                    kind: .noResults
+                )
+            }
+        case .offline:
+            stateCard {
+                EmptyStateCard(
+                    icon: Image("IconWifiSlash28"),
+                    title: Text("No connection", comment: "Title of the card on Home when a title search fails while the device is offline."),
+                    hint: Text(
+                        "Search is unavailable. The folder and random pick still work.",
+                        comment: "Hint on the card on Home when a title search fails while the device is offline."
+                    ),
                     kind: .offline
                 )
             }
         case .unavailable:
             stateCard {
                 EmptyStateCard(
-                    icon: Image("IconWifiSlash28"),
-                    title: Text("Search is unavailable", comment: "Title of the card on Home when there is no connection or the search service cannot answer."),
-                    hint: Text("The folder and random pick still work", comment: "Hint on the card on Home when there is no connection or the search service cannot answer."),
-                    kind: .offline
+                    icon: Image(systemName: "exclamationmark.magnifyingglass"),
+                    title: Text("Search is unavailable", comment: "Title of the card on Home when a title search fails while the device is online."),
+                    hint: Text(
+                        "The search service does not answer. The folder and random pick still work.",
+                        comment: "Hint on the card on Home when a title search fails while the device is online."
+                    ),
+                    actionTitle: Text("Try again", comment: "Button on the card on Home that runs the failed title search again."),
+                    action: model.retry,
+                    kind: .service
                 )
             }
         case .notConfigured:
@@ -251,13 +270,13 @@ private struct SearchNotConfiguredMessage: View {
             "Search is not configured in this build",
             comment: "Shown on Home when a title search runs in a build where search is not configured."
         )
-        .font(.system(size: 13))
+        .textStyle(.textDetails)
         .foregroundStyle(theme.textSecondary)
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .padding(Primitives.Space._16)
         // The plain card of the search states.
-        .background(theme.bgElevated, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(theme.bgElevated, in: RoundedRectangle(cornerRadius: Primitives.Radius._20, style: .continuous))
     }
 }
 

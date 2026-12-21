@@ -10,7 +10,8 @@ import Testing
 @testable import Rameno
 
 /// The state of the search on Home: the debounce, the cancellation of a search a newer
-/// query replaced, the "+" and the "✓", and the state each search error shows.
+/// query replaced, the "+" and the "✓", the state each search error shows, offline and
+/// online, and retry.
 @MainActor
 @Suite struct SearchModelTests {
     @Test func aSearchRuns300MillisecondsAfterTheLastEditAndShowsItsResults() async throws {
@@ -169,14 +170,44 @@ import Testing
         (TitleSearchError.unavailable, SearchState.unavailable),
         (TitleSearchError.failed, SearchState.unavailable),
     ])
-    func eachSearchErrorShowsItsState(error: TitleSearchError, expected: SearchState) async throws {
-        let model = try SearchFixtures.model(search: ScriptedTitleSearch { _ in .failure(error) })
+    func eachSearchErrorShowsItsStateWhileOnline(error: TitleSearchError, expected: SearchState) async throws {
+        let model = try SearchFixtures.model(
+            search: ScriptedTitleSearch { _ in .failure(error) },
+            network: FakeNetworkStatus(online: true)
+        )
 
         model.query = "Synthetic"
         model.submit()
         await model.searchTask?.value
 
         #expect(model.state == expected)
+    }
+
+    @Test(arguments: [TitleSearchError.unavailable, .failed])
+    func aSearchThatFailsWhileOfflineShowsNoConnection(error: TitleSearchError) async throws {
+        let model = try SearchFixtures.model(
+            search: ScriptedTitleSearch { _ in .failure(error) },
+            network: FakeNetworkStatus(online: false)
+        )
+
+        model.query = "Synthetic"
+        model.submit()
+        await model.searchTask?.value
+
+        #expect(model.state == .offline)
+    }
+
+    @Test func aSearchThatIsNotConfiguredSaysSoEvenWhileOffline() async throws {
+        let model = try SearchFixtures.model(
+            search: ScriptedTitleSearch { _ in .failure(.notConfigured) },
+            network: FakeNetworkStatus(online: false)
+        )
+
+        model.query = "Synthetic"
+        model.submit()
+        await model.searchTask?.value
+
+        #expect(model.state == .notConfigured)
     }
 
     @Test func aSearchWithNoMatchShowsNoResults() async throws {
@@ -204,6 +235,56 @@ import Testing
 
         #expect(model.state == .results([film]))
     }
+
+    @Test func retryRunsTheLastQueryAgainAtOnce() async throws {
+        let search = ScriptedTitleSearch { _ in .failure(.unavailable) }
+        // The wait never ends by itself in this test, so only a search without it runs.
+        let model = try SearchFixtures.model(
+            search: search,
+            network: FakeNetworkStatus(online: true),
+            sleep: { _ in try await Task.sleep(for: .seconds(3_600)) }
+        )
+
+        model.query = "Synthetic"
+        model.submit()
+        await model.searchTask?.value
+        #expect(model.state == .unavailable)
+
+        model.retry()
+        await model.searchTask?.value
+
+        #expect(await search.queries == ["Synthetic", "Synthetic"])
+        #expect(model.state == .unavailable)
+    }
+
+    @Test(arguments: [
+        (LaunchArguments.SearchFixture.offline, SearchState.offline),
+        (.unavailable, .unavailable),
+        (.empty, .noResults),
+    ])
+    func eachFailureLaunchFixtureShowsItsCard(fixture: LaunchArguments.SearchFixture, expected: SearchState) async throws {
+        let fixtures = try #require(LaunchFixtures(LaunchArguments(["-searchFixture", fixture.rawValue])))
+        let model = try SearchFixtures.model(
+            search: fixtures.titleSearch(configured: ScriptedTitleSearch { _ in .success([]) }),
+            network: fixtures.networkStatus(system: FakeNetworkStatus(online: true))
+        )
+
+        model.query = "Synthetic"
+        model.submit()
+        await model.searchTask?.value
+
+        #expect(model.state == expected)
+    }
+
+    @Test func retryBeforeAnySearchSendsNothing() async throws {
+        let search = ScriptedTitleSearch { _ in .success([]) }
+        let model = try SearchFixtures.model(search: search)
+
+        model.retry()
+
+        #expect(model.searchTask == nil)
+        #expect(await search.queries.isEmpty)
+    }
 }
 
 /// The models the search tests build.
@@ -211,15 +292,17 @@ enum SearchFixtures {
     @MainActor
     static func model(
         search: any TitleSearch,
+        network: any NetworkStatus = FakeNetworkStatus(online: true),
         sleep: @escaping @Sendable (Duration) async throws -> Void = { _ in }
     ) throws -> SearchModel {
-        model(search: search, store: try LocalDatabase.inMemory().folderStore, sleep: sleep)
+        model(search: search, store: try LocalDatabase.inMemory().folderStore, network: network, sleep: sleep)
     }
 
     @MainActor
     static func model(
         search: any TitleSearch,
         store: any FolderStore,
+        network: any NetworkStatus = FakeNetworkStatus(online: true),
         now: Date = FolderFixtures.date(10_000),
         sleep: @escaping @Sendable (Duration) async throws -> Void = { _ in }
     ) -> SearchModel {
@@ -227,6 +310,7 @@ enum SearchFixtures {
             search: search,
             store: store,
             language: .en,
+            network: network,
             personalFolderName: FolderFixtures.folderName,
             now: { now },
             sleep: sleep

@@ -60,8 +60,6 @@ enum DesignValues {
     /// `DesignTextStyle.textSectionLabel`.
     static let sectionLabelTracking: CGFloat = DesignTextStyle.textSectionLabel.tracking
 
-    /// The space beside the text of the search state card: 80 in light, and 32 in dark.
-    static func stateCardHorizontalPadding(_ scheme: ColorScheme) -> CGFloat {
-        scheme == .dark ? 32 : 80
-    }
+    /// The width of the title and hint of a search state card on Home, in both themes.
+    static let stateCardTextWidth: CGFloat = 272
 }
