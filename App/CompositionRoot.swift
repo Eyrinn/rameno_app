@@ -54,16 +54,30 @@ final class CompositionRoot {
             ),
             logger: logger
         )
-        (titleSearch, titleDetails, account) = (services.titleSearch, services.titleDetails, services.account)
-        let url = URL.applicationSupportDirectory.appending(path: "Rameno/Rameno.sqlite")
-        do {
-            folderStore = try LocalDatabase.open(at: url).folderStore
-        } catch {
-            // Without its database the app has nowhere to keep a folder. Stop with the
-            // reason, rather than run on a store that would lose everything.
-            fatalError("Could not open the local database at \(url.path): \(error)")
+        account = services.account
+        var searchService: any TitleSearch = services.titleSearch
+        var detailsService: any TitleDetailsProvider = services.titleDetails
+        var network: any NetworkStatus = SystemNetworkStatus()
+        let store: any FolderStore
+        #if DEBUG
+        // A Debug build started with launch arguments that ask for synthetic data runs
+        // on an in-memory database, with fixtures in place of the search.
+        if let fixtures = LaunchFixtures(LaunchArguments.current) {
+            searchService = fixtures.titleSearch(configured: searchService)
+            detailsService = fixtures.titleDetails(configured: detailsService)
+            network = fixtures.networkStatus(system: network)
+            do {
+                store = try fixtures.folderStore(personalFolderName: Self.personalFolderName, language: searchLanguage)
+            } catch {
+                fatalError("Could not open the in-memory database of the launch fixtures: \(error)")
+            }
+        } else {
+            store = Self.openFolderStore()
         }
-        let network = SystemNetworkStatus()
+        #else
+        store = Self.openFolderStore()
+        #endif
+        (titleSearch, titleDetails, folderStore) = (searchService, detailsService, store)
         folder = FolderModel(
             store: folderStore,
             details: titleDetails,
@@ -100,9 +114,27 @@ final class CompositionRoot {
                 await search.screenAppeared()
             }
         )
+        #if DEBUG
+        // `-query` starts Home with a query in the field, as if a person typed it.
+        if let query = LaunchArguments.current.query {
+            search.query = query
+        }
+        #endif
         // SwiftUI builds the graph once per launch, so this line is logged once per launch.
         // It names the edition alone: `open` or `pro`.
         logger.info("App edition: \(self.edition.kind.rawValue, privacy: .public)")
+    }
+
+    /// The folder store on the app's database file. Without its database the app has
+    /// nowhere to keep a folder, so it stops with the reason rather than run on a store
+    /// that would lose everything.
+    private static func openFolderStore() -> any FolderStore {
+        let url = URL.applicationSupportDirectory.appending(path: "Rameno/Rameno.sqlite")
+        do {
+            return try LocalDatabase.open(at: url).folderStore
+        } catch {
+            fatalError("Could not open the local database at \(url.path): \(error)")
+        }
     }
 
     /// Picks the implementation of the app edition contract. The open build reports the
