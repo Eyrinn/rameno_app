@@ -61,7 +61,9 @@ final class CompositionRoot {
         let store: any FolderStore
         #if DEBUG
         // A Debug build started with launch arguments that ask for synthetic data runs
-        // on an in-memory database, with fixtures in place of the search.
+        // on an in-memory database, with the synthetic titles' details and a fixed
+        // network status. The search is a fixture only when `-searchFixture` names one;
+        // otherwise the configured search answers.
         if let fixtures = LaunchFixtures(LaunchArguments.current) {
             searchService = fixtures.titleSearch(configured: searchService)
             detailsService = fixtures.titleDetails(configured: detailsService)
