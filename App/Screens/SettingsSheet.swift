@@ -54,7 +54,6 @@ struct SettingsSheet: View {
                         )
                     }
                     .buttonStyle(.plain)
-                    SettingsDivider()
                     Menu {
                         Button {
                             choosesFileToImport = true
@@ -70,7 +69,8 @@ struct SettingsSheet: View {
                     .buttonStyle(.plain)
                 }
             }
-            .padding(Primitives.Space._20)
+            .padding(.vertical, Primitives.Space._20)
+            .padding(.horizontal, Primitives.Space._24)
         }
         .background(ground)
         .presentationBackground(ground)
@@ -128,7 +128,7 @@ struct SettingsSheet: View {
     private func header(theme: ThemeTokens) -> some View {
         ZStack {
             Text("Settings", comment: "Title of the settings sheet, and the label of the gear that opens it.")
-                .font(.system(size: 17, weight: .semibold))
+                .textStyle(.textBodyStrong)
                 .foregroundStyle(theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             HStack {
@@ -137,13 +137,18 @@ struct SettingsSheet: View {
                     dismiss()
                 } label: {
                     // The design draws the cross in the primary text color in the light
-                    // theme and in the tertiary one in the dark theme.
+                    // theme and in the tertiary one in the dark theme, and rings the
+                    // button only in the light theme.
                     Image("Close")
                         .renderingMode(.template)
                         .foregroundStyle(scheme == .dark ? theme.textTertiary : theme.textPrimary)
-                        .frame(width: 44, height: 44)
+                        .frame(width: IconButton.size, height: IconButton.size)
                         .background(theme.materialChrome, in: Circle())
-                        .overlay(Circle().strokeBorder(theme.materialChromeStroke, lineWidth: 1))
+                        .overlay {
+                            if scheme == .light {
+                                Circle().strokeBorder(theme.materialChromeStroke, lineWidth: 1)
+                            }
+                        }
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Text("Close", comment: "Button that closes the settings sheet."))
@@ -153,7 +158,7 @@ struct SettingsSheet: View {
     }
 }
 
-/// A titled group of settings rows on one card.
+/// A titled group of settings rows on one card, with no line between the rows.
 private struct SettingsSection<Rows: View>: View {
     let title: Text
     @ViewBuilder let rows: Rows
@@ -163,7 +168,7 @@ private struct SettingsSection<Rows: View>: View {
         let theme = ThemeTokens.forScheme(scheme)
         VStack(alignment: .leading, spacing: Primitives.Space._8) {
             title
-                .font(.system(size: 13))
+                .textStyle(.textDetails)
                 .textCase(.uppercase)
                 .foregroundStyle(theme.textTertiary)
                 .padding(.horizontal, Primitives.Space._16)
@@ -204,22 +209,10 @@ private struct SettingsRow: View {
                 .foregroundStyle(theme.textTertiary)
                 .accessibilityHidden(true)
         }
-        .font(.system(size: 17))
+        .textStyle(.textSettingsRow)
         .padding(Primitives.Space._16)
         .frame(minHeight: 53)
         .contentShape(Rectangle())
-    }
-}
-
-/// The line between two rows of one section.
-private struct SettingsDivider: View {
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        Rectangle()
-            .fill(ThemeTokens.forScheme(scheme).borderSubtle)
-            .frame(height: 1)
-            .padding(.leading, Primitives.Space._16 + 16 + Primitives.Space._12)
     }
 }
 

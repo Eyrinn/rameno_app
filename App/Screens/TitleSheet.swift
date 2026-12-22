@@ -7,71 +7,207 @@ import DesignSystem
 import LocalStore
 import SwiftUI
 
-/// The title sheet: the poster, the title, the line with the year, the first genre and the
-/// runtime, the director or creator, the cast and the full overview, with the "Add" and
-/// "Watched" buttons pinned at the bottom. It opens at the medium height and can be
-/// dragged to the large one; its content scrolls.
-struct TitleSheet: View {
+/// The title sheet as the design draws it: a card that floats over a scrim, inset from
+/// the sides and the bottom of the screen, with every corner rounded. It shows the poster
+/// on its mat, the title, the line with the year, the first genre and the runtime, the
+/// director or creator, the cast and the full overview, with the "Add" and "Watched"
+/// buttons at the bottom. It has one height. When its content does not fit, the content
+/// scrolls inside the card and the buttons stay at the bottom.
+///
+/// A swipe down, a tap on the scrim and the VoiceOver escape gesture close it.
+struct TitleSheetOverlay: View {
+    /// The state of the sheet that is open, or nil when none is.
+    let model: TitleSheetModel?
+    /// Closes the sheet.
+    let close: () -> Void
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let theme = ThemeTokens.forScheme(scheme)
+        ZStack(alignment: .bottom) {
+            if model != nil {
+                theme.bgScrim
+                    .ignoresSafeArea()
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: close)
+                    // VoiceOver closes the sheet with the escape gesture, which the card
+                    // takes.
+                    .accessibilityHidden(true)
+                    .transition(.opacity)
+            }
+            if let model {
+                TitleSheet(model: model, close: close)
+                    .id(ObjectIdentifier(model))
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.easeInOut(duration: Primitives.Duration.base), value: model.map(ObjectIdentifier.init))
+    }
+}
+
+/// The card of the title sheet, placed at the bottom of the screen.
+private struct TitleSheet: View {
     let model: TitleSheetModel
-    @State private var detent: PresentationDetent = .medium
+    let close: () -> Void
+    /// How far a swipe down has moved the card.
+    @State private var dragOffset: CGFloat = 0
+    /// Whether the content is taller than the space the card has for it, so it scrolls.
+    @State private var contentScrolls = false
+    @Environment(\.colorScheme) private var scheme
+
+    /// The height of the card in the design.
+    static let height: CGFloat = 576
+    /// The space between the bottom of the card and the bottom edge of the screen.
+    static let bottomInset: CGFloat = Primitives.Space._40
+    /// How far a swipe down moves the card before it closes when the finger lifts.
+    static let closingDistance: CGFloat = 120
+
+    var body: some View {
+        let theme = ThemeTokens.forScheme(scheme)
+        GeometryReader { proxy in
+            // The card keeps the design's height while the screen has room for it, and
+            // keeps the screen insets of the design when it has not.
+            let height = min(Self.height, proxy.size.height - Self.bottomInset - Primitives.Space._24)
+            card(theme)
+                .frame(height: max(0, height))
+                .padding(.horizontal, Primitives.Space._24)
+                .padding(.bottom, Self.bottomInset)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .offset(y: dragOffset)
+        }
+        // The design measures the card from the bottom edge of the screen. The keyboard
+        // does not move it.
+        .ignoresSafeArea(.container, edges: .bottom)
+        .ignoresSafeArea(.keyboard)
+        .task { await model.load() }
+    }
+
+    private func card(_ theme: ThemeTokens) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Primitives.Radius._24, style: .continuous)
+        return VStack(spacing: 0) {
+            Grabber()
+                .padding(.bottom, Primitives.Space._20)
+            ScrollView {
+                TitleSheetContent(model: model)
+                    // The side margins of the card lie inside the scroll view, so the
+                    // scroll view does not cut the shadow of the poster's mat on its left.
+                    .padding(.horizontal, Primitives.Space._16)
+                    // Space under the last line once the content scrolls, so it does not
+                    // end against the buttons.
+                    .padding(.bottom, contentScrolls ? Primitives.Space._16 : 0)
+            }
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+            // Content that fits does not scroll, so a swipe down anywhere on the card
+            // closes it. Content that scrolls takes the swipe; the top of the card still
+            // closes it then.
+            .scrollDisabled(!contentScrolls)
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentSize.height > geometry.containerSize.height + 0.5
+            } action: { _, scrolls in
+                contentScrolls = scrolls
+            }
+            TitleSheetButtons(model: model)
+                .padding(.horizontal, Primitives.Space._16)
+        }
+        .padding(.top, Primitives.Space._12)
+        .padding(.bottom, Primitives.Space._20)
+        .frame(maxWidth: .infinity)
+        // Only the card's shape casts the shadow, so the text and the buttons on the card
+        // keep the flat fills of the design.
+        .background {
+            shape
+                .fill(theme.bgSheet)
+                .shadow(.shadowSheet)
+        }
+        .contentShape(shape)
+        .gesture(swipeDown)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape, close)
+    }
+
+    /// The swipe that moves the card down with the finger, and closes it when the finger
+    /// lifts far enough down or fast enough.
+    private var swipeDown: some Gesture {
+        DragGesture(minimumDistance: Primitives.Space._8, coordinateSpace: .global)
+            .onChanged { value in
+                dragOffset = max(0, value.translation.height)
+            }
+            .onEnded { value in
+                let distance = max(value.translation.height, value.predictedEndTranslation.height / 2)
+                if distance > Self.closingDistance {
+                    close()
+                } else {
+                    withAnimation(.easeOut(duration: Primitives.Duration.fast)) { dragOffset = 0 }
+                }
+            }
+    }
+}
+
+/// The handle at the top of the title sheet's card.
+private struct Grabber: View {
+    @Environment(\.colorScheme) private var scheme
+
+    /// The width and the height of the handle in the design.
+    static let size = CGSize(width: 36, height: 4)
+
+    var body: some View {
+        // The design's radius of 3 on a handle 4 high rounds its ends fully, and so does
+        // the full radius of the tokens.
+        RoundedRectangle(cornerRadius: Primitives.Radius.full, style: .continuous)
+            .fill(ThemeTokens.forScheme(scheme).borderStrong)
+            .frame(width: Self.size.width, height: Self.size.height)
+            .accessibilityHidden(true)
+    }
+}
+
+/// What the title sheet shows above its buttons: the header, the cast as one paragraph,
+/// and the overview, or a note in its place when the details could not be fetched.
+private struct TitleSheetContent: View {
+    let model: TitleSheetModel
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
-        ScrollView {
-            VStack(alignment: .leading, spacing: Primitives.Space._20) {
-                TitleSheetHeader(model: model)
-                if !model.cast.isEmpty {
-                    TitleSheetSection(
-                        title: Text("Cast", comment: "Label above the cast names on the title sheet.")
-                    ) {
-                        Text(verbatim: model.cast.joined(separator: ", "))
-                    }
-                }
-                overview
-            }
-            .padding(.horizontal, Primitives.Space._24)
-            .padding(.top, Primitives.Space._24)
-            .padding(.bottom, Primitives.Space._16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .scrollIndicators(.hidden)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            TitleSheetButtons(model: model)
-                .padding(.horizontal, Primitives.Space._24)
+        VStack(alignment: .leading, spacing: 0) {
+            TitleSheetHeader(model: model)
+            if !model.cast.isEmpty {
+                Text(
+                    "Cast: \(model.cast.joined(separator: ", "))",
+                    comment: "The cast of a title on the title sheet, as one line of names that wraps."
+                )
+                .textStyle(.textDetails)
+                .foregroundStyle(theme.textTertiary)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, Primitives.Space._12)
-                .padding(.bottom, Primitives.Space._16)
-                .background(theme.bgSheet)
-        }
-        .background(theme.bgSheet)
-        .presentationBackground(theme.bgSheet)
-        .presentationDetents([.medium, .large], selection: $detent)
-        .presentationDragIndicator(.visible)
-        .task { await model.load() }
-    }
-
-    @ViewBuilder
-    private var overview: some View {
-        if let overview = model.overview {
-            TitleSheetSection(
-                title: Text("Overview", comment: "Label above the overview on the title sheet.")
-            ) {
-                Text(verbatim: overview)
             }
-        } else if model.showsNoConnection {
-            NoConnectionNote()
+            Group {
+                if let overview = model.overview {
+                    Text(verbatim: overview)
+                        .textStyle(.textSheetOverview)
+                        .foregroundStyle(theme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if model.showsNoConnection {
+                    NoConnectionNote()
+                }
+            }
+            .padding(.top, Primitives.Space._24)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// The top of the title sheet: the poster beside the title, the line with the year, the
-/// first genre and the runtime, and the director or creator.
+/// The top of the title sheet: the poster on its mat beside the title, the line with the
+/// year, the first genre and the runtime, and the director or creator.
 private struct TitleSheetHeader: View {
     let model: TitleSheetModel
-    @ScaledMetric(relativeTo: .title2) private var titleSize: CGFloat = 22
-    @ScaledMetric(relativeTo: .subheadline) private var lineSize: CGFloat = 13
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var scheme
+
+    /// The width of the poster inside its mat, as the design draws it.
+    static let posterWidth: CGFloat = 96
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
@@ -79,23 +215,23 @@ private struct TitleSheetHeader: View {
         // the whole width of the sheet.
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: Primitives.Space._16))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: Primitives.Space._16))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: Primitives.Space._20))
         layout {
-            Poster(url: TMDBImage.largePosterURL(path: model.posterPath), width: 96)
-            VStack(alignment: .leading, spacing: Primitives.Space._8) {
+            Poster(url: TMDBImage.largePosterURL(path: model.posterPath), width: Self.posterWidth, style: .passepartout)
+            VStack(alignment: .leading, spacing: Primitives.Space._4) {
                 title
-                    .font(.system(size: titleSize, weight: .semibold, design: .serif))
+                    .textStyle(.displaySheetTitle)
                     .foregroundStyle(theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 if let line = factsLine {
                     Text(verbatim: line)
-                        .font(.system(size: lineSize))
+                        .textStyle(.textDetails)
                         .foregroundStyle(theme.textSecondary)
                 }
                 if let people = peopleLine {
                     people
-                        .font(.system(size: lineSize))
+                        .textStyle(.textDetails)
                         .foregroundStyle(theme.textSecondary)
                 }
             }
@@ -141,36 +277,8 @@ private struct TitleSheetHeader: View {
     }
 }
 
-/// A labelled block of the title sheet's text, such as the cast or the overview.
-private struct TitleSheetSection<Content: View>: View {
-    let title: Text
-    @ViewBuilder let content: Content
-    @ScaledMetric(relativeTo: .caption) private var labelSize: CGFloat = 12
-    @ScaledMetric(relativeTo: .body) private var bodySize: CGFloat = 15
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        let theme = ThemeTokens.forScheme(scheme)
-        VStack(alignment: .leading, spacing: Primitives.Space._8) {
-            title
-                .font(.system(size: labelSize, weight: .semibold))
-                .tracking(DesignValues.sectionLabelTracking)
-                .textCase(.uppercase)
-                .foregroundStyle(theme.textTertiary)
-                .accessibilityAddTraits(.isHeader)
-            content
-                .font(.system(size: bodySize))
-                .lineSpacing(Primitives.Space._2)
-                .foregroundStyle(theme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
 /// The text in place of the overview when the details of a title could not be fetched.
 private struct NoConnectionNote: View {
-    @ScaledMetric(relativeTo: .body) private var bodySize: CGFloat = 15
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -183,7 +291,7 @@ private struct NoConnectionNote: View {
                 "No connection. The overview and the cast show when the app is online.",
                 comment: "Shown on the title sheet in place of the overview when the details of the title could not be fetched."
             )
-            .font(.system(size: bodySize))
+            .textStyle(.textSheetOverview)
             .foregroundStyle(theme.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -191,30 +299,40 @@ private struct NoConnectionNote: View {
     }
 }
 
-/// The buttons pinned at the bottom of the title sheet: "Add", which becomes a disabled
-/// "In folder" once the folder holds the title, and "Watched", which toggles the watched
-/// flag.
+/// The buttons at the bottom of the title sheet, each as wide as its label and 16 apart:
+/// "Add", which becomes a disabled "In folder" once the folder holds the title, and
+/// "Watched", which toggles the watched flag.
 private struct TitleSheetButtons: View {
     let model: TitleSheetModel
-    @ScaledMetric(relativeTo: .body) private var labelSize: CGFloat = 17
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var scheme
+
+    /// The height of the buttons in the design.
+    static let height: CGFloat = 50
+    /// How far a label may shrink when its button, stacked, is still too narrow for it.
+    static let minimumLabelScale: CGFloat = 0.8
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
-        // At the largest text sizes the buttons stack, so neither label is cut.
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: Primitives.Space._8))
-            : AnyLayout(HStackLayout(spacing: Primitives.Space._12))
-        layout {
-            addButton(theme)
-            watchedButton(theme)
+        // The buttons stack whenever their whole labels do not fit side by side, at any
+        // text size and in any language. A stacked label that is still wider than the card
+        // shrinks a little and is not cut.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Primitives.Space._16) {
+                addButton(theme)
+                watchedButton(theme)
+            }
+            VStack(spacing: Primitives.Space._8) {
+                addButton(theme)
+                watchedButton(theme)
+            }
         }
-        .font(.system(size: labelSize, weight: .semibold))
+        .minimumScaleFactor(Self.minimumLabelScale)
+        .frame(maxWidth: .infinity)
         .animation(.easeInOut(duration: Primitives.Duration.fast), value: model.isInFolder)
         .animation(.easeInOut(duration: Primitives.Duration.fast), value: model.isWatched)
     }
 
+    /// The design's primary button: a plus and the label on the accent fill.
     private func addButton(_ theme: ThemeTokens) -> some View {
         Button {
             Task { await model.add() }
@@ -222,43 +340,58 @@ private struct TitleSheetButtons: View {
             HStack(spacing: Primitives.Space._8) {
                 DesignIcon(name: model.isInFolder ? "IconCheck12" : "IconPlus12", size: 12)
                     .accessibilityHidden(true)
-                if model.isInFolder {
-                    Text("In folder", comment: "Disabled button on the title sheet when the folder holds the title.")
-                } else {
-                    Text("Add", comment: "Button on the title sheet that adds the title to the folder.")
+                Group {
+                    if model.isInFolder {
+                        Text("In folder", comment: "Disabled button on the title sheet when the folder holds the title.")
+                    } else {
+                        Text("Add", comment: "Button on the title sheet that adds the title to the folder.")
+                    }
                 }
+                .textStyle(.textButton)
             }
             .foregroundStyle(model.isInFolder ? theme.disabledText : theme.textOnAccent)
-            .padding(.horizontal, Primitives.Space._16)
-            .frame(maxWidth: .infinity, minHeight: 50)
+            .lineLimit(1)
+            .padding(.horizontal, Primitives.Space._24)
+            .frame(minHeight: Self.height)
             .background(model.isInFolder ? theme.disabledFill : theme.accentFill, in: Capsule())
+            .contentShape(Capsule())
         }
         .buttonStyle(.plain)
         .disabled(model.isInFolder)
     }
 
+    /// The design's secondary button in the look it draws for "Watched". A watched title
+    /// keeps the watched fill the app shows for it elsewhere, since the design draws no
+    /// watched state of the button.
+    @ViewBuilder
     private func watchedButton(_ theme: ThemeTokens) -> some View {
-        let inverse = ThemeTokens.forScheme(scheme == .dark ? .light : .dark)
-        return Button {
-            Task { await model.toggleWatched() }
-        } label: {
-            HStack(spacing: Primitives.Space._8) {
-                DesignIcon(name: "IconCheck12", size: 12)
-                    .accessibilityHidden(true)
-                Text("Watched", comment: "Mark on a folder row whose title is watched, and its VoiceOver value.")
-            }
-            .foregroundStyle(model.isWatched ? inverse.textPrimary : theme.textPrimary)
-            .padding(.horizontal, Primitives.Space._16)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .background {
-                if model.isWatched {
-                    Capsule().fill(theme.statusWatched)
-                } else {
-                    Capsule().strokeBorder(theme.borderStrong, lineWidth: 1.5)
+        let label = Text("Watched", comment: "Mark on a folder row whose title is watched, and its VoiceOver value.")
+        Group {
+            if model.isWatched {
+                Button {
+                    Task { await model.toggleWatched() }
+                } label: {
+                    HStack(spacing: Primitives.Space._8) {
+                        DesignIcon(name: "IconCheck12", size: 12)
+                            .accessibilityHidden(true)
+                        label
+                            .textStyle(.textButton)
+                    }
+                    .foregroundStyle(theme.textOnWatched)
+                    .lineLimit(1)
+                    .padding(.horizontal, Primitives.Space._24)
+                    .frame(minHeight: Self.height)
+                    .background(theme.statusWatched, in: Capsule())
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            } else {
+                SecondaryButton(title: label, icon: "IconCheck12", showsPressed: true) {
+                    Task { await model.toggleWatched() }
                 }
             }
         }
-        .buttonStyle(.plain)
+        // VoiceOver reads whether the title is watched as the button's state.
         .accessibilityAddTraits(model.isWatched ? .isSelected : [])
         .accessibilityHint(
             model.isWatched
@@ -270,9 +403,7 @@ private struct TitleSheetButtons: View {
 
 #if DEBUG
 #Preview {
-    Color.clear.sheet(isPresented: .constant(true)) {
-        TitleSheet(model: .preview())
-    }
+    TitleSheetOverlay(model: .preview(), close: {})
 }
 
 extension TitleSheetModel {

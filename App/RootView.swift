@@ -4,6 +4,7 @@
 
 import DesignSystem
 import SwiftUI
+import UIKit
 
 /// The three screens of the carousel, in the order they appear from left to right.
 enum Page: Int, CaseIterable, Identifiable {
@@ -63,13 +64,12 @@ struct RootView: View {
                 .padding(.horizontal, Primitives.Space._24)
         }
         .background(theme.bgCanvas.ignoresSafeArea())
+        // The title sheet floats over the whole screen, the top bar included.
+        .overlay {
+            TitleSheetOverlay(model: titleSheet, close: closeTitleSheet)
+        }
         .sheet(isPresented: $showsSettings) {
             SettingsSheet(transfer: transfer)
-        }
-        // The rows of the folder and of search show what the sheet changed once it
-        // closes.
-        .sheet(item: $titleSheet, onDismiss: refreshRows) { model in
-            TitleSheet(model: model)
         }
         .task { await openLaunchState() }
         // The folder screen appears whenever it becomes the shown page. Home reads the
@@ -91,7 +91,16 @@ struct RootView: View {
     /// Opens the title sheet with what the screen knows about the title. The model is
     /// built once for each sheet, so its state lives as long as the sheet is open.
     private func openTitleSheet(_ input: TitleSheetInput) {
+        // The keyboard of the search field goes down, so it does not cover the sheet.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         titleSheet = titleSheets.model(for: input)
+    }
+
+    /// Closes the title sheet. The rows of the folder and of search then show what the
+    /// sheet changed.
+    private func closeTitleSheet() {
+        titleSheet = nil
+        refreshRows()
     }
 
     /// Brings the screens to the state the launch arguments of a Debug build ask for: it
