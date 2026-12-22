@@ -23,11 +23,12 @@ enum Page: Int, CaseIterable, Identifiable {
 }
 
 /// The app's root: a paged carousel of Folder, Home and Random that starts on Home, with
-/// the page indicator above it and the settings gear on Home. A folder row or a search
-/// result row opens the title sheet of its title.
+/// the page indicator above it and the settings gear on Home. A folder row, a search
+/// result row or the card of the last pick on Home opens the title sheet of its title.
 struct RootView: View {
     let folder: FolderModel
     let search: SearchModel
+    let lastPick: LastPickModel
     let titleSheets: TitleSheetFactory
     let random: RandomModel
     let transfer: FolderTransferModel
@@ -46,10 +47,15 @@ struct RootView: View {
                 open: { row in openTitleSheet(.folder(row)) }
             )
             .tag(Page.folder)
-            HomeView(model: search, open: { result in
-                openTitleSheet(.search(result, isInFolder: search.addedIDs.contains(result.id)))
-            })
-                .tag(Page.home)
+            HomeView(
+                model: search,
+                lastPick: lastPick,
+                open: { result in
+                    openTitleSheet(.search(result, isInFolder: search.addedIDs.contains(result.id)))
+                },
+                openLastPick: { pick in openTitleSheet(pick.sheetInput) }
+            )
+            .tag(Page.home)
             RandomView(model: random, goHome: { withAnimation { page = .home } })
                 .tag(Page.random)
         }
@@ -66,23 +72,28 @@ struct RootView: View {
         .sheet(isPresented: $showsSettings) {
             SettingsSheet(transfer: transfer)
         }
-        // The rows of the folder and of search show what the sheet changed once it
-        // closes.
+        // The rows of the folder and of search, and the card of the last pick, show what
+        // the sheet changed once it closes.
         .sheet(item: $titleSheet, onDismiss: refreshRows) { model in
             TitleSheet(model: model)
         }
         .task { await openLaunchState() }
         // The folder screen appears whenever it becomes the shown page. Home reads the
         // folder again too, since the folder screen may have removed a title a result
-        // shows as added, and so does the random screen. Leaving the random screen ends
-        // its session of picks.
+        // shows as added, and reads the last pick the random screen may have stored; the
+        // random screen reads the folder again as well. Leaving the random screen ends its
+        // session of picks.
         .onChange(of: page, initial: true) { previous, page in
             if previous == .random, page != .random {
                 random.screenLeft()
             }
             switch page {
             case .folder: Task { await folder.screenAppeared() }
-            case .home: Task { await search.screenAppeared() }
+            case .home:
+                Task {
+                    await search.screenAppeared()
+                    await lastPick.reload()
+                }
             case .random: Task { await random.screenAppeared() }
             }
         }
@@ -124,12 +135,13 @@ struct RootView: View {
         #endif
     }
 
-    /// Reads the folder again for the folder rows, and the titles the folder holds for
-    /// the search rows.
+    /// Reads the folder again for the folder rows, the titles the folder holds for the
+    /// search rows, and the last pick for its card.
     private func refreshRows() {
         Task {
             await folder.reload()
             await search.screenAppeared()
+            await lastPick.reload()
         }
     }
 }
@@ -176,7 +188,7 @@ private struct TopBar: View {
 #if DEBUG
 #Preview {
     RootView(
-        folder: .preview(), search: .preview(), titleSheets: .preview(),
+        folder: .preview(), search: .preview(), lastPick: .preview(), titleSheets: .preview(),
         random: .preview(), transfer: .preview()
     )
 }

@@ -81,7 +81,7 @@ struct FolderRowView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint(Text("Opens the title", comment: "VoiceOver hint of a folder row or a search result row. It opens the title sheet."))
+        .accessibilityHint(Text("Opens the title", comment: "VoiceOver hint of a folder row, a search result row or the card of the last pick on Home. It opens the title sheet."))
         .accessibilityAction(.default, open)
         .accessibilityValue(
             row.isWatched
