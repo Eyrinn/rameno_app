@@ -296,22 +296,29 @@ private struct NoConnectionNote: View {
 /// "Watched", which toggles the watched flag.
 private struct TitleSheetButtons: View {
     let model: TitleSheetModel
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var scheme
 
     /// The height of the buttons in the design.
     static let height: CGFloat = 50
+    /// How far a label may shrink when its button, stacked, is still too narrow for it.
+    static let minimumLabelScale: CGFloat = 0.8
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
-        // At the largest text sizes the buttons stack, so neither label is cut.
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: Primitives.Space._8))
-            : AnyLayout(HStackLayout(spacing: Primitives.Space._16))
-        layout {
-            addButton(theme)
-            watchedButton(theme)
+        // The buttons stack whenever their whole labels do not fit side by side, at any
+        // text size and in any language. A stacked label that is still wider than the card
+        // shrinks a little and is not cut.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: Primitives.Space._16) {
+                addButton(theme)
+                watchedButton(theme)
+            }
+            VStack(spacing: Primitives.Space._8) {
+                addButton(theme)
+                watchedButton(theme)
+            }
         }
+        .minimumScaleFactor(Self.minimumLabelScale)
         .frame(maxWidth: .infinity)
         .animation(.easeInOut(duration: Primitives.Duration.fast), value: model.isInFolder)
         .animation(.easeInOut(duration: Primitives.Duration.fast), value: model.isWatched)
