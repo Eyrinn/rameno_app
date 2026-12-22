@@ -47,6 +47,9 @@ struct FolderRowView: View {
                                 icon: "IconCheck8",
                                 kind: .watched
                             )
+                            // The badge keeps its whole label when the line has room, and
+                            // the cast takes what is left.
+                            .layoutPriority(1)
                             .accessibilityHidden(true)
                         }
                         if let cast = row.castLine {
