@@ -15,19 +15,21 @@ struct RamenoApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(folder: root.folder, search: root.search, titleSheets: root.titleSheets,
-                     random: root.random, transfer: root.transfer)
+            RootView(folder: root.folder, search: root.search, lastPick: root.lastPick,
+                     titleSheets: root.titleSheets, random: root.random, transfer: root.transfer)
                 .onChange(of: appearance, initial: true) { apply(appearance) }
                 .task { await root.prepareLaunch() }
                 // Each return to the foreground reads the folder again and refreshes the
                 // metadata of its titles that is out of date. The random screen notes when
                 // the app goes to the background, so that a long stay there with the card
-                // open marks its title watched on the return.
+                // open marks its title watched on the return. That closes the card and
+                // stores its title as the last pick, which Home then reads.
                 .onChange(of: scenePhase, initial: true) {
                     switch scenePhase {
                     case .active:
                         Task {
                             await root.random.enteredForeground()
+                            await root.lastPick.reload()
                             await root.folder.enteredForeground()
                         }
                     case .background:

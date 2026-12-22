@@ -36,6 +36,8 @@ final class CompositionRoot {
     let titleSheets: TitleSheetFactory
     /// The state of the random pick screen.
     let random: RandomModel
+    /// The state of the card of the last pick on Home.
+    let lastPick: LastPickModel
     /// The export and import of the personal folder in the settings.
     let transfer: FolderTransferModel
     /// The account. It shares the App Attest session of the title search, and is always
@@ -100,20 +102,30 @@ final class CompositionRoot {
             language: searchLanguage,
             personalFolderName: Self.personalFolderName
         )
+        // The random screen stores the last pick, and Home reads it from the same place.
+        let randomSettings = RandomSettings()
         random = RandomModel(
             store: folderStore,
-            settings: RandomSettings(),
+            settings: randomSettings,
+            language: searchLanguage,
+            personalFolderName: Self.personalFolderName
+        )
+        lastPick = LastPickModel(
+            store: folderStore,
+            settings: randomSettings,
             language: searchLanguage,
             personalFolderName: Self.personalFolderName
         )
         // After an import, the folder reads its titles again and gets the metadata of the
-        // new ones, and Home reads which titles are in the folder.
+        // new ones, and Home reads which titles are in the folder. An import can put the
+        // title of the last pick back in the folder, so Home reads the last pick again too.
         transfer = FolderTransferModel(
             store: folderStore,
             personalFolderName: Self.personalFolderName,
-            imported: { [folder, search] in
+            imported: { [folder, search, lastPick] in
                 await folder.screenAppeared()
                 await search.screenAppeared()
+                await lastPick.reload()
             }
         )
         #if DEBUG

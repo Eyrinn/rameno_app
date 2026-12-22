@@ -10,10 +10,15 @@ import SwiftUI
 /// Home, the screen the app starts on: the search field at the bottom, as the design's
 /// composer, and above it the design's prompt, the results of a title search, or the
 /// state of the search. A tap on a result row opens the title sheet of its title.
+///
+/// While search shows no results, the card of the last pick sits right above the field.
 struct HomeView: View {
     @Bindable var model: SearchModel
+    let lastPick: LastPickModel
     /// Opens the title sheet of a search result.
     let open: (TitleSearchResult) -> Void
+    /// Opens the title sheet of the last pick.
+    let openLastPick: (LastPick) -> Void
     @FocusState private var fieldFocused: Bool
     @Environment(\.colorScheme) private var scheme
 
@@ -22,6 +27,19 @@ struct HomeView: View {
         VStack(spacing: 0) {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+            if let pick = lastPick.card(during: model.state) {
+                LastPickCardView(
+                    pick: pick,
+                    open: { openLastPick(pick) },
+                    notWatched: { Task { await lastPick.markNotWatched() } }
+                )
+                .padding(.horizontal, Primitives.Space._24)
+                // The design puts the card 12 points under the content above it. A card
+                // of the search state ends 8 points above its bottom already.
+                .padding(.top, Primitives.Space._4)
+                .padding(.bottom, Primitives.Space._8)
+                .transition(.opacity)
+            }
             SearchField(
                 query: $model.query,
                 focused: $fieldFocused,
@@ -39,6 +57,7 @@ struct HomeView: View {
         // home indicator's area. The keyboard still pushes the field up.
         .ignoresSafeArea(.container, edges: .bottom)
         .animation(.easeInOut(duration: Primitives.Duration.fast), value: model.state)
+        .animation(.easeInOut(duration: Primitives.Duration.fast), value: lastPick.pick)
         .background(theme.bgCanvas)
     }
 
@@ -54,7 +73,14 @@ struct HomeView: View {
             SearchResultsCard(
                 results: results,
                 addedIDs: model.addedIDs,
-                add: { result in Task { await model.add(result) } },
+                // "+" can put the title of the last pick back in the folder. The card
+                // reads the folder again, so it shows once search shows no results.
+                add: { result in
+                    Task {
+                        await model.add(result)
+                        await lastPick.reload()
+                    }
+                },
                 open: open
             )
         case .noResults:
@@ -360,6 +386,6 @@ extension SearchModel {
 }
 
 #Preview {
-    HomeView(model: .preview(), open: { _ in })
+    HomeView(model: .preview(), lastPick: .preview(), open: { _ in }, openLastPick: { _ in })
 }
 #endif

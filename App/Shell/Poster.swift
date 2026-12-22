@@ -36,6 +36,9 @@ struct Poster: View {
         case plain
         /// The poster on a mat with a shadow under it, as on the title sheet.
         case passepartout
+        /// The small poster on a thin mat with a shadow under it, as on the card of the
+        /// last pick on Home.
+        case smallPassepartout
     }
 
     let url: URL?
@@ -46,28 +49,46 @@ struct Poster: View {
 
     /// The width of the mat on each side of a poster in a passepartout.
     static let matWidth: CGFloat = Primitives.Space._4
+    /// The width of the mat on each side of a poster in a small passepartout.
+    static let smallMatWidth: CGFloat = Primitives.Space._2
+    /// The corner radius of the mat of a small passepartout. The design has no radius
+    /// token this small, and takes the 4-point space token for it.
+    static let smallMatRadius: CGFloat = Primitives.Space._4
 
     var body: some View {
         switch style {
         case .plain:
             image
         case .passepartout:
-            let theme = ThemeTokens.forScheme(scheme)
-            let mat = RoundedRectangle(cornerRadius: Primitives.Radius._12, style: .continuous)
-            image
-                .padding(Self.matWidth)
-                .background {
-                    mat
-                        .fill(theme.posterMat)
-                        .shadow(DesignShadow.passepartout(scheme))
-                }
+            framed(matWidth: Self.matWidth, matRadius: Primitives.Radius._12)
+        case .smallPassepartout:
+            framed(matWidth: Self.smallMatWidth, matRadius: Self.smallMatRadius)
         }
+    }
+
+    /// The poster on a mat of `matWidth` on each side, with the design's shadow under it.
+    private func framed(matWidth: CGFloat, matRadius: CGFloat) -> some View {
+        let theme = ThemeTokens.forScheme(scheme)
+        let mat = RoundedRectangle(cornerRadius: matRadius, style: .continuous)
+        return image
+            .padding(matWidth)
+            .background {
+                mat
+                    .fill(theme.posterMat)
+                    .shadow(DesignShadow.passepartout(scheme))
+            }
+    }
+
+    /// The corner radius of the poster itself. The poster in a small passepartout follows
+    /// the corners of its mat.
+    private var imageRadius: CGFloat {
+        style == .smallPassepartout ? Self.smallMatRadius - Self.smallMatWidth : Primitives.Radius._8
     }
 
     @ViewBuilder
     private var image: some View {
         let theme = ThemeTokens.forScheme(scheme)
-        let shape = RoundedRectangle(cornerRadius: Primitives.Radius._8, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: imageRadius, style: .continuous)
         AsyncImage(url: url) { phase in
             if let image = phase.image {
                 image

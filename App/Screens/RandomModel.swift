@@ -234,12 +234,19 @@ final class RandomModel {
 
     /// The random screen became the shown page. A mark set while the screen was not
     /// shown offers its undo from now on, for the whole `undoDuration`.
+    ///
+    /// Another screen can clear the mark first, as "Not watched" on Home does. The toast
+    /// says the title was marked watched, so a title that is unwatched again ends its undo
+    /// and shows no toast.
     func screenAppeared() async {
         isScreenShown = true
+        await reload()
+        if let pendingMark, candidates.contains(where: { $0.id == pendingMark.titleID }) {
+            endUndo()
+        }
         if let pendingMark, undoTimer == nil {
             startUndoTimer(for: pendingMark)
         }
-        await reload()
     }
 
     /// The person left the random screen: the session ends, and every rejection is
@@ -313,14 +320,16 @@ final class RandomModel {
         self.card = RandomCard(titleID: titleID, metadata: metadata(of: titleID))
     }
 
-    /// Swipe up on the card: closes it and ends the session. While the automatic mark is
-    /// on, the title on the card is marked watched, and the mark can be undone for
+    /// Swipe up on the card: closes it and ends the session. The title on the card becomes
+    /// the last pick, which Home shows, in place of the one before. While the automatic
+    /// mark is on, the title is marked watched, and the mark can be undone for
     /// `undoDuration`.
     func close() async {
         guard let card else { return }
         self.card = nil
         session.end()
         backgroundedAt = nil
+        settings.lastPick = card.titleID
         guard settings.marksWatchedAutomatically else { return }
         await markWatched(card.titleID)
     }

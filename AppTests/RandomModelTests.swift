@@ -447,6 +447,86 @@ import Testing
         #expect(try await RandomFixtures.isWatched(ids[0], in: store) == false)
         #expect(model.pendingMark == nil)
     }
+
+    // MARK: Last pick
+
+    @Test func closingTheCardStoresItsTitleAsTheLastPick() async throws {
+        let store = try LocalDatabase.inMemory().folderStore
+        _ = try await RandomFixtures.addMovies([1, 2, 3], to: store)
+        let defaults = UserDefaults.emptyForTests()
+        let model = RandomFixtures.model(store: store, defaults: defaults)
+        await model.reload()
+        model.pick()
+        model.again()
+        let shown = try #require(model.card?.titleID)
+        #expect(RandomSettings(defaults: defaults).lastPick == nil)
+
+        await model.close()
+
+        #expect(RandomSettings(defaults: defaults).lastPick == shown)
+    }
+
+    @Test func withTheSettingOffClosingTheCardStillStoresTheLastPick() async throws {
+        let store = try LocalDatabase.inMemory().folderStore
+        _ = try await RandomFixtures.addMovies([1], to: store)
+        let defaults = UserDefaults.emptyForTests()
+        let model = RandomFixtures.model(store: store, defaults: defaults, marks: false)
+        await model.reload()
+        model.pick()
+        let titleID = try #require(model.card?.titleID)
+
+        await model.close()
+
+        #expect(RandomSettings(defaults: defaults).lastPick == titleID)
+    }
+
+    @Test func aNewPickReplacesTheLastPick() async throws {
+        let store = try LocalDatabase.inMemory().folderStore
+        _ = try await RandomFixtures.addMovies([1, 2], to: store)
+        let defaults = UserDefaults.emptyForTests()
+        let model = RandomFixtures.model(store: store, defaults: defaults)
+        await model.reload()
+        model.pick()
+        let first = try #require(model.card?.titleID)
+        await model.close()
+
+        model.pick()
+        let second = try #require(model.card?.titleID)
+        await model.close()
+
+        #expect(first != second)
+        #expect(RandomSettings(defaults: defaults).lastPick == second)
+    }
+
+    @Test func aReturnAfter61SecondsInTheBackgroundStoresTheLastPick() async throws {
+        let store = try LocalDatabase.inMemory().folderStore
+        _ = try await RandomFixtures.addMovies([1], to: store)
+        let defaults = UserDefaults.emptyForTests()
+        let clock = RandomClock(FolderFixtures.date(10_000))
+        let model = RandomFixtures.model(store: store, defaults: defaults, now: { clock.now })
+        await model.reload()
+        model.pick()
+        let titleID = try #require(model.card?.titleID)
+
+        model.enteredBackground()
+        clock.advance(by: 61)
+        await model.enteredForeground()
+
+        #expect(RandomSettings(defaults: defaults).lastPick == titleID)
+    }
+
+    @Test func aCardStillOpenIsNotTheLastPick() async throws {
+        let store = try LocalDatabase.inMemory().folderStore
+        _ = try await RandomFixtures.addMovies([1, 2], to: store)
+        let defaults = UserDefaults.emptyForTests()
+        let model = RandomFixtures.model(store: store, defaults: defaults)
+        await model.reload()
+
+        model.pick()
+        model.again()
+
+        #expect(RandomSettings(defaults: defaults).lastPick == nil)
+    }
 }
 
 /// Builds the random screen's model and its folder for the tests.
