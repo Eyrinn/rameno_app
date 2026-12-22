@@ -102,14 +102,24 @@ struct HomeView: View {
         }
     }
 
-    /// A card of the search state, at the bottom of the space above the field.
+    /// A card of the search state, at the bottom of the space above the field. The space
+    /// scrolls when the card does not fit in it, as at the largest text sizes or with the
+    /// keyboard up, so no line of the card is cut.
     private func stateCard(@ViewBuilder _ card: () -> some View) -> some View {
-        VStack {
-            Spacer(minLength: 0)
-            card()
+        let card = card()
+        return GeometryReader { proxy in
+            ScrollView {
+                card
+                    .padding(.horizontal, Primitives.Space._24)
+                    .padding(.bottom, Primitives.Space._8)
+                    .frame(minHeight: proxy.size.height, alignment: .bottom)
+            }
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            .scrollBounceBehavior(.basedOnSize)
+            // The card sits right above the field, as the design shows it.
+            .defaultScrollAnchor(.bottom)
         }
-        .padding(.horizontal, Primitives.Space._24)
-        .padding(.bottom, Primitives.Space._8)
     }
 }
 
