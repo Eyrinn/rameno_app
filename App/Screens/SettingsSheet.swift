@@ -209,7 +209,7 @@ private struct SettingsRow: View {
                 .foregroundStyle(theme.textTertiary)
                 .accessibilityHidden(true)
         }
-        .textStyle(.textBody)
+        .textStyle(.textSettingsRow)
         .padding(Primitives.Space._16)
         .frame(minHeight: 53)
         .contentShape(Rectangle())
