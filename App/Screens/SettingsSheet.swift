@@ -7,16 +7,33 @@ import LocalStore
 import SwiftUI
 import UIKit
 
-/// The settings sheet that the gear on Home opens: the App section with the theme, and the
-/// Data section with the export and the import of the personal folder. The design draws it
-/// as one page of sections with no nested pages, so the theme and the kind of import are
-/// chosen from a menu on their rows.
+/// The settings sheet that the gear on Home opens: the App section with the theme, the
+/// language and the automatic watched mark, the Data section with the export and the import
+/// of the personal folder, and the "How to use" and "About" rows. The design draws it as one
+/// page of sections with no nested pages, so the theme and the kind of import are chosen
+/// from a menu on their rows.
 struct SettingsSheet: View {
     let transfer: FolderTransferModel
     @AppStorage(Appearance.storageKey) private var appearance: Appearance = .system
+    /// The automatic watched mark flag, in the store the random screen reads it from.
+    @AppStorage private var marksWatchedAutomatically: Bool
     @State private var choosesFileToImport = false
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
     @Environment(\.colorScheme) private var scheme
+
+    /// - Parameters:
+    ///   - transfer: the export and the import of the personal folder.
+    ///   - randomSettings: what the random screen stores. The automatic mark toggle writes
+    ///     its flag there.
+    init(transfer: FolderTransferModel, randomSettings: RandomSettings) {
+        self.transfer = transfer
+        _marksWatchedAutomatically = AppStorage(
+            wrappedValue: RandomSettings.automaticMarkDefault,
+            RandomSettings.automaticMarkKey,
+            store: randomSettings.defaults
+        )
+    }
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
@@ -43,6 +60,33 @@ struct SettingsSheet: View {
                         )
                     }
                     .buttonStyle(.plain)
+                    // iOS keeps the language of each app on the app's page in the Settings
+                    // app, so the row opens that page and the app has no choice of its own.
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            openURL(url)
+                        }
+                    } label: {
+                        SettingsRow(
+                            icon: Image(systemName: "globe"),
+                            title: Text("Language", comment: "Settings row that shows the language of the app and opens the page of the app in the Settings app, where the language is chosen."),
+                            value: Text(Self.languageName(appLocalizations: Bundle.main.preferredLocalizations))
+                        )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(Text(
+                        "Opens the settings of the app, where you choose its language",
+                        comment: "VoiceOver hint of the language row in the settings."
+                    ))
+                    SettingsToggleRow(
+                        icon: Image(systemName: "checkmark.circle"),
+                        title: Text("Mark as watched automatically", comment: "Settings toggle: when it is on, closing a card of the random pick marks its title as watched."),
+                        isOn: $marksWatchedAutomatically
+                    )
+                    .accessibilityHint(Text(
+                        "When on, closing a random card marks its title as watched",
+                        comment: "VoiceOver hint of the automatic watched mark toggle in the settings."
+                    ))
                 }
                 SettingsSection(title: Text("Data", comment: "Header of the settings section about the data of the folder.")) {
                     Button {
@@ -67,6 +111,20 @@ struct SettingsSheet: View {
                         )
                     }
                     .buttonStyle(.plain)
+                }
+                // The design draws these rows before their pages exist. Until then they are
+                // not buttons, so a tap on them does nothing.
+                SettingsSection(title: nil) {
+                    SettingsRow(
+                        icon: Image(systemName: "questionmark.circle"),
+                        title: Text("How to use", comment: "Settings row for a guide to the app. It has no action yet.")
+                    )
+                    .accessibilityElement(children: .combine)
+                    SettingsRow(
+                        icon: Image(systemName: "info.circle"),
+                        title: Text("About", comment: "Settings row for information about the app. It has no action yet.")
+                    )
+                    .accessibilityElement(children: .combine)
                 }
             }
             .padding(.vertical, Primitives.Space._20)
@@ -158,16 +216,17 @@ struct SettingsSheet: View {
     }
 }
 
-/// A titled group of settings rows on one card, with no line between the rows.
+/// A group of settings rows on one card, with no line between the rows, and a title above
+/// the card where the group has one.
 private struct SettingsSection<Rows: View>: View {
-    let title: Text
+    let title: Text?
     @ViewBuilder let rows: Rows
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
         VStack(alignment: .leading, spacing: Primitives.Space._8) {
-            title
+            title?
                 .textStyle(.textDetails)
                 .textCase(.uppercase)
                 .foregroundStyle(theme.textTertiary)
@@ -193,12 +252,7 @@ private struct SettingsRow: View {
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
         HStack(spacing: Primitives.Space._12) {
-            icon
-                .renderingMode(.template)
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(theme.textAccent)
-                .frame(width: 16, height: 16)
-                .accessibilityHidden(true)
+            SettingsRowIcon(icon: icon)
             title
                 .foregroundStyle(theme.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -213,6 +267,65 @@ private struct SettingsRow: View {
         .padding(Primitives.Space._16)
         .frame(minHeight: 53)
         .contentShape(Rectangle())
+    }
+}
+
+/// A settings row with a switch in place of the value and the chevron: an icon, a title that
+/// may wrap, and the switch.
+private struct SettingsToggleRow: View {
+    /// A 16 pt template image.
+    let icon: Image
+    let title: Text
+    @Binding var isOn: Bool
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        let theme = ThemeTokens.forScheme(scheme)
+        Toggle(isOn: $isOn) {
+            HStack(spacing: Primitives.Space._12) {
+                SettingsRowIcon(icon: icon)
+                title
+                    .foregroundStyle(theme.textPrimary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .tint(theme.toggleOn)
+        .textStyle(.textSettingsRow)
+        .padding(Primitives.Space._16)
+        .frame(minHeight: 53)
+    }
+}
+
+/// The icon at the start of a settings row, in the accent color. VoiceOver skips it, since
+/// the title names the row.
+private struct SettingsRowIcon: View {
+    /// A 16 pt template image: an asset of the app or a system symbol.
+    let icon: Image
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        icon
+            .renderingMode(.template)
+            .font(.system(size: 15, weight: .medium))
+            .foregroundStyle(ThemeTokens.forScheme(scheme).textAccent)
+            .frame(width: 16, height: 16)
+            .accessibilityHidden(true)
+    }
+}
+
+extension SettingsSheet {
+    /// The name of the app's language in that language, as the language row shows it.
+    /// `localizations` is the list the app was launched in, most preferred first, as
+    /// `Bundle.preferredLocalizations` gives it.
+    static func languageName(appLocalizations localizations: [String]) -> String {
+        guard let identifier = localizations.first else { return "" }
+        let locale = Locale(identifier: identifier)
+        let code = locale.language.languageCode?.identifier ?? identifier
+        guard let name = locale.localizedString(forLanguageCode: code), let first = name.first else {
+            return identifier
+        }
+        // Some languages write their own names in lower case; the row starts with a capital.
+        return String(first).uppercased(with: locale) + name.dropFirst()
     }
 }
 
@@ -293,6 +406,9 @@ extension FolderTransferModel {
 }
 
 #Preview {
-    SettingsSheet(transfer: .preview())
+    SettingsSheet(
+        transfer: .preview(),
+        randomSettings: RandomSettings(defaults: UserDefaults(suiteName: "settings-preview")!)
+    )
 }
 #endif

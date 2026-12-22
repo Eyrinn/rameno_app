@@ -69,7 +69,7 @@ struct RootView: View {
             TitleSheetOverlay(model: titleSheet, close: closeTitleSheet)
         }
         .sheet(isPresented: $showsSettings) {
-            SettingsSheet(transfer: transfer)
+            SettingsSheet(transfer: transfer, randomSettings: random.settings)
         }
         .task { await openLaunchState() }
         // The folder screen appears whenever it becomes the shown page. Home reads the

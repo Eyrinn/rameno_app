@@ -357,6 +357,23 @@
         }
       }
     },
+    "About" : {
+      "comment" : "Settings row for information about the app. It has no action yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Про застосунок"
+          }
+        }
+      }
+    },
     "Add" : {
       "comment" : "Button on the title sheet that adds the title to the folder.",
       "localizations" : {
@@ -799,6 +816,23 @@
         }
       }
     },
+    "How to use" : {
+      "comment" : "Settings row for a guide to the app. It has no action yet.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How to use"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як користуватися"
+          }
+        }
+      }
+    },
     "Import folder" : {
       "comment" : "Settings row that adds the titles of a file to the folder.",
       "localizations" : {
@@ -906,6 +940,23 @@
         }
       }
     },
+    "Language" : {
+      "comment" : "Settings row that shows the language of the app and opens the page of the app in the Settings app, where the language is chosen.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мова"
+          }
+        }
+      }
+    },
     "Light" : {
       "comment" : "The light theme.",
       "localizations" : {
@@ -970,6 +1021,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Позначити як переглянуте"
+          }
+        }
+      }
+    },
+    "Mark as watched automatically" : {
+      "comment" : "Settings toggle: when it is on, closing a card of the random pick marks its title as watched.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mark as watched automatically"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Автопозначка «переглянуто»"
           }
         }
       }
@@ -1123,6 +1191,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Немає що рандомити"
+          }
+        }
+      }
+    },
+    "Opens the settings of the app, where you choose its language" : {
+      "comment" : "VoiceOver hint of the language row in the settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the settings of the app, where you choose its language"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриває налаштування застосунку, де можна вибрати його мову"
           }
         }
       }
@@ -1735,6 +1820,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Що подивимось?"
+          }
+        }
+      }
+    },
+    "When on, closing a random card marks its title as watched" : {
+      "comment" : "VoiceOver hint of the automatic watched mark toggle in the settings.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When on, closing a random card marks its title as watched"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо ввімкнено, після закриття картки рандому фільм позначається переглянутим"
           }
         }
       }
