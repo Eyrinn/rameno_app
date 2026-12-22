@@ -110,6 +110,16 @@ import Testing
         #expect(await fixtures.networkStatus(system: FixedNetworkStatus(isOnline: true)).isOnline())
     }
 
+    /// Every synthetic state reports the device online, whatever the host's network says,
+    /// except `offline`. A synthetic state then looks the same on every machine.
+    @Test(arguments: [["-searchFixture", "unavailable"], ["-searchFixture", "results", "-opensTitleSheet", "search"],
+                      ["-seedFolder", "YES"]])
+    func syntheticStatesReportOnlineOnAnOfflineHost(_ arguments: [String]) async throws {
+        let fixtures = try #require(LaunchFixtures(LaunchArguments(arguments)))
+
+        #expect(await fixtures.networkStatus(system: FixedNetworkStatus(isOnline: false)).isOnline())
+    }
+
     @Test func emptyFindsNothing() async throws {
         let search = try fixtures("-searchFixture", "empty").titleSearch(configured: NotConfiguredTitleSearch())
 

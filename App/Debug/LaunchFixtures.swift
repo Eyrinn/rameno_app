@@ -51,9 +51,11 @@ struct LaunchFixtures {
         FixtureTitleDetails(fallback: configured)
     }
 
-    /// An offline status for `-searchFixture offline`, and `system` otherwise.
+    /// An offline status for `-searchFixture offline`, and an online one for every other
+    /// synthetic state. The host's own network, `system`, is not read, so a synthetic
+    /// state looks the same on every machine.
     func networkStatus(system: any NetworkStatus) -> any NetworkStatus {
-        arguments.searchFixture == .offline ? FixedNetworkStatus(isOnline: false) : system
+        FixedNetworkStatus(isOnline: arguments.searchFixture != .offline)
     }
 }
 
