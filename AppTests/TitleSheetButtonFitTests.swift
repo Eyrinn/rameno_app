@@ -32,6 +32,25 @@ import UIKit
         #expect(CGFloat(watched) >= watchedNeeds - 4, "Watched is \(watched) points wide and needs \(watchedNeeds)")
     }
 
+    /// The "Add" button keeps the flat fill of its token around its icon and its label, as
+    /// the design draws it. The shadow of the card falls only outside the card, and not on
+    /// what the card holds.
+    @Test func addButtonFillIsFlatAroundItsLabel() async throws {
+        let theme = ThemeTokens.forScheme(.dark)
+        let pixels = try await Self.renderTitleSheet(locale: Locale(identifier: "en"), size: .large)
+
+        let sheet = try #require(Self.rgba(theme.bgSheet))
+        let addFill = try #require(Self.rgba(theme.accentFill)).over(sheet)
+
+        let columns = try #require(pixels.widestColumns(matching: addFill), "no Add button on the sheet")
+        // A column inside the left padding of the button, clear of its rounded end and of
+        // its icon, crosses the whole height of the fill.
+        let rows = try #require(pixels.longestRun(inColumn: columns.lowerBound + 12, matching: addFill))
+        let deviation = try #require(pixels.largestDeviation(from: addFill, columns: columns, rows: rows))
+
+        #expect(deviation <= 1, "the fill of Add is up to \(deviation) steps away from its token")
+    }
+
     /// The width a button of the sheet needs to show `label` whole: the 12-point icon, the
     /// 8 points after it, the label and 24 points on each side.
     private static func buttonWidth(_ label: Text, locale: Locale, size: DynamicTypeSize) -> CGFloat {
@@ -93,8 +112,8 @@ private struct RGBA {
         )
     }
 
-    /// Whether the two colours differ by 25 or less in each channel. The shadow of the
-    /// sheet darkens the fill of a button by up to 20 steps around its label.
+    /// Whether the two colours differ by 25 or less in each channel. The margin takes in
+    /// the pixels of a fill that the smoothed edges of a label or an icon blend into.
     func isClose(to other: RGBA) -> Bool {
         abs(red - other.red) <= 25 && abs(green - other.green) <= 25 && abs(blue - other.blue) <= 25
     }
@@ -135,16 +154,67 @@ private struct Pixels {
     /// columns that each hold at least 12 pixels of it. The label covers only the middle
     /// of a button, so every column of the button keeps its fill above and below it.
     func widestRun(matching color: RGBA) -> Int? {
-        var widest = 0
-        var run = 0
+        widestColumns(matching: color)?.count
+    }
+
+    /// The columns of the widest button filled with `color`, found as `widestRun` finds it.
+    func widestColumns(matching color: RGBA) -> Range<Int>? {
+        var widest = 0..<0
+        var start = 0
         for x in 0..<width {
             var count = 0
             for y in 0..<height where self[x, y].isClose(to: color) {
                 count += 1
             }
-            run = count >= 12 ? run + 1 : 0
-            widest = max(widest, run)
+            if count < 12 {
+                start = x + 1
+            } else if x + 1 - start > widest.count {
+                widest = start..<(x + 1)
+            }
         }
-        return widest > 0 ? widest : nil
+        return widest.isEmpty ? nil : widest
+    }
+
+    /// The longest run of pixels one above the other in column `x` that are close to
+    /// `color`.
+    func longestRun(inColumn x: Int, matching color: RGBA) -> Range<Int>? {
+        guard (0..<width).contains(x) else { return nil }
+        var longest = 0..<0
+        var start = 0
+        for y in 0..<height {
+            if !self[x, y].isClose(to: color) {
+                start = y + 1
+            } else if y + 1 - start > longest.count {
+                longest = start..<(y + 1)
+            }
+        }
+        return longest.isEmpty ? nil : longest
+    }
+
+    /// The largest difference in one channel between `color` and a pixel of the fill in
+    /// the given area. A pixel of the fill is close to `color`, and so is every pixel up
+    /// to 2 away from it, so the smoothed edges of the text, the icon and the rounded
+    /// ends are left out.
+    func largestDeviation(from color: RGBA, columns: Range<Int>, rows: Range<Int>) -> CGFloat? {
+        var largest: CGFloat?
+        for y in rows {
+            for x in columns where isFill(x: x, y: y, color: color, columns: columns, rows: rows) {
+                let pixel = self[x, y]
+                let deviation = max(abs(pixel.red - color.red), abs(pixel.green - color.green), abs(pixel.blue - color.blue))
+                largest = max(largest ?? 0, deviation)
+            }
+        }
+        return largest
+    }
+
+    private func isFill(x: Int, y: Int, color: RGBA, columns: Range<Int>, rows: Range<Int>) -> Bool {
+        for dy in -2...2 {
+            for dx in -2...2 {
+                let nx = x + dx
+                let ny = y + dy
+                guard columns.contains(nx), rows.contains(ny), self[nx, ny].isClose(to: color) else { return false }
+            }
+        }
+        return true
     }
 }

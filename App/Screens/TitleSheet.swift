@@ -111,8 +111,13 @@ private struct TitleSheet: View {
         .padding(.horizontal, Primitives.Space._16)
         .padding(.bottom, Primitives.Space._20)
         .frame(maxWidth: .infinity)
-        .background(theme.bgSheet, in: shape)
-        .shadow(.shadowSheet)
+        // Only the card's shape casts the shadow, so the text and the buttons on the card
+        // keep the flat fills of the design.
+        .background {
+            shape
+                .fill(theme.bgSheet)
+                .shadow(.shadowSheet)
+        }
         .contentShape(shape)
         .gesture(swipeDown)
         .accessibilityElement(children: .contain)
