@@ -84,13 +84,14 @@ private struct SecondaryButtonStyle: ButtonStyle {
 }
 
 /// The design's plain button: an accent label with no fill, 36 points tall in a 44-point
-/// touch target, as on the toast.
+/// touch target, as on the toast. At larger text sizes the button grows with its label,
+/// so the label is never cut.
 struct PlainButton: View {
     let title: Text
     let action: () -> Void
     @Environment(\.colorScheme) private var scheme
 
-    /// The height of the button in the design.
+    /// The height of the button in the design, at the default text size.
     static let height: CGFloat = 36
 
     var body: some View {
@@ -99,9 +100,9 @@ struct PlainButton: View {
             title
                 .textStyle(.textButton)
                 .foregroundStyle(theme.textAccent)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Primitives.Space._24)
-                .frame(height: Self.height)
+                .frame(minHeight: Self.height)
                 // The touch target reaches 44 points, 4 above and 4 below the button.
                 .contentShape(Rectangle().inset(by: -Primitives.Space._4))
         }
