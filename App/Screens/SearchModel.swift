@@ -17,7 +17,10 @@ enum SearchState: Equatable {
     case results([TitleSearchResult])
     /// The latest query found nothing.
     case noResults
-    /// There is no connection, or the search service could not answer.
+    /// The latest search failed while the device was offline.
+    case offline
+    /// The latest search failed while the device was online: the search service could
+    /// not answer.
     case unavailable
     /// This build has no search configured.
     case notConfigured
@@ -47,10 +50,14 @@ final class SearchModel {
     @ObservationIgnored let search: any TitleSearch
     @ObservationIgnored let store: any FolderStore
     @ObservationIgnored let language: SearchLanguage
+    @ObservationIgnored private let network: any NetworkStatus
     @ObservationIgnored private let personalFolderName: String
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
     @ObservationIgnored private var folderID: UUID?
+    /// The query of the latest search that was scheduled or started. Retry searches it
+    /// again, so a query the user edited while a card shows is the one retry sends.
+    @ObservationIgnored private var lastQuery: SearchQuery?
     /// The search that is scheduled or running, if one is. Only this one may change
     /// `state`.
     @ObservationIgnored private(set) var searchTask: Task<Void, Never>?
@@ -60,6 +67,8 @@ final class SearchModel {
     ///   - search: finds titles by name.
     ///   - store: holds the personal folder that "+" adds to.
     ///   - language: the language of the app, which titles are searched and stored in.
+    ///   - network: tells a failed search on a device that is offline from one that
+    ///     the search service could not answer.
     ///   - personalFolderName: the name the personal folder gets if the model has to
     ///     create it.
     ///   - now: the current time, which an added title is stored with.
@@ -68,6 +77,7 @@ final class SearchModel {
         search: any TitleSearch,
         store: any FolderStore,
         language: SearchLanguage,
+        network: any NetworkStatus = SystemNetworkStatus.forLaunch(),
         personalFolderName: String,
         now: @escaping @Sendable () -> Date = { Date() },
         sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
@@ -75,6 +85,7 @@ final class SearchModel {
         self.search = search
         self.store = store
         self.language = language
+        self.network = network
         self.personalFolderName = personalFolderName
         self.now = now
         self.sleep = sleep
@@ -87,9 +98,12 @@ final class SearchModel {
         start(searchQuery, after: nil)
     }
 
-    /// Searches the current query again, for example after the search was unavailable.
+    /// Searches the latest query again, at once, for example after the search service
+    /// could not answer. A query the user edited that still waits for its search is the
+    /// one it sends.
     func retry() {
-        submit()
+        guard let lastQuery else { return }
+        start(lastQuery, after: nil)
     }
 
     /// Home appeared: reads which titles the personal folder holds, since the folder
@@ -125,6 +139,7 @@ final class SearchModel {
     /// after `delay`, or at once when `delay` is nil.
     private func start(_ searchQuery: SearchQuery, after delay: Duration?) {
         searchTask?.cancel()
+        lastQuery = searchQuery
         let sleep = self.sleep
         searchTask = Task { [weak self] in
             if let delay {
@@ -149,8 +164,9 @@ final class SearchModel {
             switch error {
             case .notConfigured: next = .notConfigured
             // A request that failed for good says as little to a person as one that got
-            // no answer: in both, search cannot answer now.
-            case .unavailable, .failed: next = .unavailable
+            // no answer: in both, search cannot answer now. Which card shows depends on
+            // whether the device was offline when the search failed.
+            case .unavailable, .failed: next = await network.isOnline() ? .unavailable : .offline
             }
         }
         // A cancelled search was replaced by a newer query, or the query became too short.

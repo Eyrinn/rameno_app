@@ -57,3 +57,18 @@ final class SystemNetworkStatus: NetworkStatus {
         }
     }
 }
+
+extension SystemNetworkStatus {
+    /// The network status a screen model takes when it is given none: the system's
+    /// status, or, in a Debug build whose launch arguments ask for synthetic data, the
+    /// status of the launch fixtures.
+    static func forLaunch() -> any NetworkStatus {
+        let system = SystemNetworkStatus()
+        #if DEBUG
+        if let fixtures = LaunchFixtures(LaunchArguments.current) {
+            return fixtures.networkStatus(system: system)
+        }
+        #endif
+        return system
+    }
+}

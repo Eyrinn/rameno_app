@@ -19,35 +19,26 @@ enum DesignValues {
     /// The height of the fade at the bottom of the folder list.
     static let listFadeHeight: CGFloat = 60
 
-    /// The color of the drop shadow of the search field on Home: the color of the
-    /// design's composer shadow, `DesignShadow.composer(_:)`.
-    static func composerShadow(_ scheme: ColorScheme) -> Color {
-        DesignShadow.composer(scheme).color
-    }
-
-    /// The space before the icon of the search field on Home: 18 in light, and 16 in
-    /// dark.
-    static func composerLeading(_ scheme: ColorScheme) -> CGFloat {
-        scheme == .dark ? 16 : 18
-    }
-
-    /// The space after the last control of the search field on Home: 6 in light, and 4 in
-    /// dark.
-    static func composerTrailing(_ scheme: ColorScheme) -> CGFloat {
-        scheme == .dark ? 4 : 6
-    }
-
-    /// The space between the items of the search field on Home: `Primitives.Space._10`.
-    static let composerSpacing: CGFloat = Primitives.Space._10
-
-    /// The gradient of the loading dots in the search field: from `color/candle/700` to
-    /// `color/candle/700` at 30% in light, and from `color/candle/300` to
-    /// `color/candle/100` at 20% in dark.
-    static func loadingGradient(_ scheme: ColorScheme) -> LinearGradient {
-        let stops = scheme == .dark
-            ? [Primitives.Color.candle300, Primitives.Color.candle100.opacity(0.2)]
-            : [Primitives.Color.candle700, Primitives.Color.candle700.opacity(0.3)]
-        return LinearGradient(colors: stops, startPoint: .leading, endPoint: .trailing)
+    /// The band of light that moves along the loading dots in the search field: the
+    /// theme's `textAccent` in the middle, fading to a pale color a quarter of the band
+    /// away on each side. The pale color is `color/candle/700` at 30% in light, and
+    /// `color/candle/100` at 20% in dark; no token holds it.
+    static func loadingBand(_ scheme: ColorScheme) -> LinearGradient {
+        let pale = scheme == .dark
+            ? Primitives.Color.candle100.opacity(0.2)
+            : Primitives.Color.candle700.opacity(0.3)
+        let bright = ThemeTokens.forScheme(scheme).textAccent
+        return LinearGradient(
+            stops: [
+                .init(color: pale, location: 0),
+                .init(color: pale, location: 0.25),
+                .init(color: bright, location: 0.5),
+                .init(color: pale, location: 0.75),
+                .init(color: pale, location: 1),
+            ],
+            startPoint: .leading,
+            endPoint: .trailing
+        )
     }
 
     /// The ring of the "+" of a search result row: the light theme's `borderStrong`. The
@@ -60,8 +51,6 @@ enum DesignValues {
     /// `DesignTextStyle.textSectionLabel`.
     static let sectionLabelTracking: CGFloat = DesignTextStyle.textSectionLabel.tracking
 
-    /// The space beside the text of the search state card: 80 in light, and 32 in dark.
-    static func stateCardHorizontalPadding(_ scheme: ColorScheme) -> CGFloat {
-        scheme == .dark ? 32 : 80
-    }
+    /// The width of the title and hint of a search state card on Home, in both themes.
+    static let stateCardTextWidth: CGFloat = 272
 }

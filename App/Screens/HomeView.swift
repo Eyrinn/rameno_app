@@ -58,22 +58,41 @@ struct HomeView: View {
                 open: open
             )
         case .noResults:
-            // The design has no frame for this state; it is the empty-state component.
             stateCard {
                 EmptyStateCard(
-                    icon: Image("IconSearch12"),
+                    icon: Image(systemName: "magnifyingglass"),
                     title: Text("Nothing found", comment: "Title of the card on Home when a title search finds nothing."),
-                    hint: Text("Try another title", comment: "Hint on the card on Home when a title search finds nothing."),
+                    hint: Text(
+                        "Try another title or describe the plot in words.",
+                        comment: "Hint on the card on Home when a title search finds nothing."
+                    ),
+                    kind: .noResults
+                )
+            }
+        case .offline:
+            stateCard {
+                EmptyStateCard(
+                    icon: Image("IconWifiSlash28"),
+                    title: Text("No connection", comment: "Title of the card on Home when a title search fails while the device is offline."),
+                    hint: Text(
+                        "Search is unavailable. The folder and random pick still work.",
+                        comment: "Hint on the card on Home when a title search fails while the device is offline."
+                    ),
                     kind: .offline
                 )
             }
         case .unavailable:
             stateCard {
                 EmptyStateCard(
-                    icon: Image("IconWifiSlash28"),
-                    title: Text("Search is unavailable", comment: "Title of the card on Home when there is no connection or the search service cannot answer."),
-                    hint: Text("The folder and random pick still work", comment: "Hint on the card on Home when there is no connection or the search service cannot answer."),
-                    kind: .offline
+                    icon: Image(systemName: "exclamationmark.magnifyingglass"),
+                    title: Text("Search is unavailable", comment: "Title of the card on Home when a title search fails while the device is online."),
+                    hint: Text(
+                        "The search service does not answer. The folder and random pick still work.",
+                        comment: "Hint on the card on Home when a title search fails while the device is online."
+                    ),
+                    actionTitle: Text("Try again", comment: "Button on the card on Home that runs the failed title search again."),
+                    action: model.retry,
+                    kind: .service
                 )
             }
         case .notConfigured:
@@ -83,14 +102,24 @@ struct HomeView: View {
         }
     }
 
-    /// A card of the search state, at the bottom of the space above the field.
+    /// A card of the search state, at the bottom of the space above the field. The space
+    /// scrolls when the card does not fit in it, as at the largest text sizes or with the
+    /// keyboard up, so no line of the card is cut.
     private func stateCard(@ViewBuilder _ card: () -> some View) -> some View {
-        VStack {
-            Spacer(minLength: 0)
-            card()
+        let card = card()
+        return GeometryReader { proxy in
+            ScrollView {
+                card
+                    .padding(.horizontal, Primitives.Space._24)
+                    .padding(.bottom, Primitives.Space._8)
+                    .frame(minHeight: proxy.size.height, alignment: .bottom)
+            }
+            .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            .scrollBounceBehavior(.basedOnSize)
+            // The card sits right above the field, as the design shows it.
+            .defaultScrollAnchor(.bottom)
         }
-        .padding(.horizontal, Primitives.Space._24)
-        .padding(.bottom, Primitives.Space._8)
     }
 }
 
@@ -112,8 +141,7 @@ private struct SearchResultsCard: View {
                     Spacer(minLength: 0)
                     VStack(alignment: .leading, spacing: Primitives.Space._4) {
                         Text("Title matches", comment: "Label above the results of a title search on Home.")
-                            .font(.system(size: 12, weight: .semibold))
-                            .tracking(DesignValues.sectionLabelTracking)
+                            .textStyle(.textSectionLabel)
                             .textCase(.uppercase)
                             .foregroundStyle(theme.textTertiary)
                             .padding(.vertical, Primitives.Space._4)
@@ -158,15 +186,14 @@ private struct HomePrompt: View {
             Image("Logo")
                 .accessibilityHidden(true)
             Text("What shall we watch?", comment: "The prompt on Home while nothing has been searched.")
-                .font(.system(size: 28, weight: .semibold, design: .serif))
+                .textStyle(.displayPrompt)
                 .foregroundStyle(theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Text(
                 "A title, an actor or a mood, by text or by voice",
                 comment: "The hint under the prompt on Home."
             )
-            .font(.system(size: 15))
-            .lineSpacing(Primitives.Space._2)
+            .textStyle(.textHint)
             .foregroundStyle(theme.textSecondary)
         }
         .multilineTextAlignment(.center)
@@ -175,7 +202,12 @@ private struct HomePrompt: View {
 }
 
 /// The search field at the bottom of Home, as the design's composer: the search icon, the
-/// query, and the clear button, or the loading dots while a search runs.
+/// query and the clear button while a person types, and the query with the shimmering
+/// loading dots, and no icon or button, while a search runs.
+///
+/// While the field is edited, it scrolls so that the cursor and the end of the query stay
+/// in view; without focus, a long query ends with an ellipsis. The query never runs under
+/// the clear button, which takes its own place in the row.
 private struct SearchField: View {
     @Binding var query: String
     var focused: FocusState<Bool>.Binding
@@ -183,24 +215,31 @@ private struct SearchField: View {
     let submit: () -> Void
     @Environment(\.colorScheme) private var scheme
 
-    /// The clear button is 32 points wide in a 44 point hit target.
-    private static let clearInset: CGFloat = (44 - 32) / 2
+    /// The height of the composer in the design, at the default text size. At larger text
+    /// sizes the composer grows with its text, so the query stays inside it.
+    private static let height: CGFloat = 52
+    /// The width and height of the clear button in the design.
+    private static let clearSize: CGFloat = 32
+    /// The clear button takes touches in a 44-point square around its 32 points.
+    private static let clearInset: CGFloat = (44 - clearSize) / 2
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
         let showsClear = !isSearching && !query.isEmpty
-        HStack(spacing: DesignValues.composerSpacing) {
-            DesignIcon(name: "IconSearch12", size: 12)
-                .foregroundStyle(theme.textSecondary)
-                .accessibilityHidden(true)
+        HStack(spacing: Primitives.Space._10) {
+            if !isSearching {
+                DesignIcon(name: "IconSearch12", size: 12)
+                    .foregroundStyle(theme.textSecondary)
+                    .accessibilityHidden(true)
+            }
             TextField(
                 text: $query,
-                prompt: Text("Title of a film or series", comment: "Placeholder of the search field on Home.")
+                prompt: Text("Film, series or mood", comment: "Placeholder of the search field on Home.")
                     .foregroundStyle(theme.textTertiary)
             ) {
                 Text("Search", comment: "VoiceOver label of the search field on Home.")
             }
-            .font(.system(size: 17))
+            .textStyle(.textBody)
             .foregroundStyle(theme.textPrimary)
             .tint(theme.accentFill)
             .focused(focused)
@@ -208,36 +247,85 @@ private struct SearchField: View {
             .autocorrectionDisabled()
             .onSubmit(submit)
             if isSearching {
-                DesignValues.loadingGradient(scheme)
-                    .frame(width: 16, height: 16)
-                    .mask(DesignIcon(name: "IconLoading16", size: 16))
-                    .accessibilityElement()
-                    .accessibilityLabel(Text("Searching…", comment: "Shown on Home while a title search runs."))
+                LoadingDots()
             } else if showsClear {
                 Button {
                     query = ""
                 } label: {
                     DesignIcon(name: "Close", size: 8)
                         .foregroundStyle(theme.textSecondary)
-                        .frame(width: 32, height: 32)
+                        .frame(width: Self.clearSize, height: Self.clearSize)
                         .background(theme.chipFill, in: Circle())
-                        .frame(width: 44, height: 44)
+                        .padding(Self.clearInset)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .padding(.leading, -Self.clearInset)
+                // The touch area reaches past the button without moving it.
+                .padding(.horizontal, -Self.clearInset)
                 .accessibilityLabel(Text("Clear", comment: "Button in the search field on Home that clears the query."))
             }
         }
-        .padding(.leading, DesignValues.composerLeading(scheme))
-        .padding(
-            .trailing,
-            showsClear ? DesignValues.composerTrailing(scheme) - Self.clearInset : Primitives.Space._16
-        )
-        .frame(height: 52)
+        .padding(.leading, Primitives.Space._16)
+        // The design leaves 8 points after the clear button, and 16 after the query when
+        // nothing follows it.
+        .padding(.trailing, showsClear ? Primitives.Space._8 : Primitives.Space._16)
+        // At larger text sizes a line of the query is taller than the design's composer,
+        // so the composer grows to hold it, with 4 points above and below.
+        .padding(.vertical, Primitives.Space._4)
+        .frame(minHeight: Self.height)
         .background(theme.materialChrome, in: Capsule())
         .overlay(Capsule().strokeBorder(theme.materialChromeStroke, lineWidth: 1))
-        .shadow(color: DesignValues.composerShadow(scheme), radius: 12, x: 0, y: 8)
+        .shadow(DesignShadow.composer(scheme))
+    }
+}
+
+/// The design's three loading dots in the search field while a search runs. A band of
+/// light moves along them from left to right, one cycle every 2 seconds. With Reduce
+/// Motion on, the dots stay still, as at the start of the cycle.
+struct LoadingDots: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// When the dots appeared. The cycle starts there.
+    @State private var start = Date()
+
+    /// The width and height of the dots in the design.
+    nonisolated static let size: CGFloat = 16
+    /// The width of the band of light in the design.
+    nonisolated static let bandWidth: CGFloat = 64
+    /// The length of one cycle, in seconds.
+    nonisolated static let cycle: TimeInterval = 2
+    /// When, in each cycle, the band jumps back to the left of the dots, in seconds.
+    nonisolated static let jump: TimeInterval = 4.0 / 3.0
+    /// How fast the band moves, in points per second: 32 points before the jump, and 16
+    /// after it.
+    nonisolated static let speed: CGFloat = 24
+
+    var body: some View {
+        TimelineView(.animation(paused: reduceMotion)) { context in
+            let offset = reduceMotion ? 0 : Self.bandCenter(after: context.date.timeIntervalSince(start))
+            DesignValues.loadingBand(scheme)
+                .frame(width: Self.bandWidth, height: Self.size)
+                // The band is centered on the dots' frame; this puts its center `offset`
+                // points from the frame's left edge.
+                .offset(x: offset - Self.size / 2)
+                .frame(width: Self.size, height: Self.size)
+                .mask(DesignIcon(name: "IconLoading16", size: Self.size))
+        }
+        .frame(width: Self.size, height: Self.size)
+        .accessibilityElement()
+        .accessibilityLabel(Text("Searching…", comment: "Shown on Home while a title search runs."))
+    }
+
+    /// Where the brightest part of the band is, in points from the left edge of the dots,
+    /// `elapsed` seconds after they appeared. It moves from 0 to 32 in the first 4/3 of a
+    /// second, past every dot, then jumps to −16, where all three dots are pale, and moves
+    /// back to 0 by the end of the cycle.
+    nonisolated static func bandCenter(after elapsed: TimeInterval) -> CGFloat {
+        let time = max(0, elapsed).truncatingRemainder(dividingBy: cycle)
+        if time < jump {
+            return speed * time
+        }
+        return -speed * (cycle - time)
     }
 }
 
@@ -251,13 +339,13 @@ private struct SearchNotConfiguredMessage: View {
             "Search is not configured in this build",
             comment: "Shown on Home when a title search runs in a build where search is not configured."
         )
-        .font(.system(size: 13))
+        .textStyle(.textDetails)
         .foregroundStyle(theme.textSecondary)
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .padding(Primitives.Space._16)
         // The plain card of the search states.
-        .background(theme.bgElevated, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(theme.bgElevated, in: RoundedRectangle(cornerRadius: Primitives.Radius._20, style: .continuous))
     }
 }
 

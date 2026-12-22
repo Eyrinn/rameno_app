@@ -82,23 +82,27 @@ struct AccentButton: View {
 
 /// The design's empty-state card. The folder kind is the brand card with an icon, a
 /// serif title, a hint and, where the state leads somewhere, a compact accent button; the
-/// offline kind is the plain card of a search state, with a smaller icon and title and no
-/// button.
+/// other kinds are the plain cards of the search states on Home, with a smaller icon and
+/// title, and a secondary button on the service kind alone.
 struct EmptyStateCard: View {
     /// The design's kinds of the card.
     enum Kind {
         /// The brand card, as on the empty folder.
         case folder
-        /// The plain card of a search state on Home, as when search is unavailable.
+        /// The search failed while the device was offline. No button.
         case offline
+        /// The search failed while the device was online, so the search service did not
+        /// answer. Its button tries the search again.
+        case service
+        /// The search found nothing. No button.
+        case noResults
     }
 
-    /// A template image, drawn at 36 points on the folder kind and at 28 on the offline
-    /// kind.
+    /// A template image, drawn at 36 points on the folder kind and at 28 on the others.
     let icon: Image
     let title: Text
     let hint: Text
-    /// The button of the folder kind. The offline kind has none.
+    /// The button of the folder kind and of the service kind. The other kinds have none.
     var actionTitle: Text?
     var action: (() -> Void)?
     var kind: Kind = .folder
@@ -107,7 +111,7 @@ struct EmptyStateCard: View {
     var body: some View {
         switch kind {
         case .folder: folderCard
-        case .offline: offlineCard
+        case .offline, .service, .noResults: searchCard
         }
     }
 
@@ -141,28 +145,35 @@ struct EmptyStateCard: View {
         .background(theme.bgBrand, in: RoundedRectangle(cornerRadius: Primitives.Radius._20, style: .continuous))
     }
 
-    private var offlineCard: some View {
+    /// The plain card of a search state. The design sets the offline card's title and
+    /// hint in other text styles than the service and nothing-found cards.
+    private var searchCard: some View {
         let theme = ThemeTokens.forScheme(scheme)
+        let offline = kind == .offline
         return VStack(spacing: Primitives.Space._16) {
             icon
                 .renderingMode(.template)
                 .resizable()
+                .scaledToFit()
                 .frame(width: 28, height: 28)
                 .foregroundStyle(theme.textSecondary)
                 .accessibilityHidden(true)
             VStack(spacing: Primitives.Space._8) {
                 title
-                    .textStyle(.textBodyStrong)
+                    .textStyle(offline ? .textBodyStrong : .iosHeadline)
                     .foregroundStyle(theme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 hint
-                    .textStyle(.textDetails)
+                    .textStyle(offline ? .textDetails : .iosFootnote)
                     .foregroundStyle(theme.textSecondary)
+            }
+            .frame(maxWidth: DesignValues.stateCardTextWidth)
+            if kind == .service, let actionTitle, let action {
+                SecondaryButton(title: actionTitle, action: action)
             }
         }
         .multilineTextAlignment(.center)
-        .padding(.vertical, Primitives.Space._16)
-        .padding(.horizontal, DesignValues.stateCardHorizontalPadding(scheme))
+        .padding(Primitives.Space._16)
         .frame(maxWidth: .infinity)
         .background(theme.bgElevated, in: RoundedRectangle(cornerRadius: Primitives.Radius._20, style: .continuous))
     }

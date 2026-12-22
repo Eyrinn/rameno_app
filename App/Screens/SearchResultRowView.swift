@@ -20,16 +20,16 @@ struct SearchResultRowView: View {
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
-        VStack(spacing: 0) {
-            content(theme)
-                .padding(.top, Primitives.Space._8)
-                // The design leaves 9 pt above the line under the row.
-                .padding(.bottom, Primitives.Space._8 + 1)
-            Rectangle()
-                .fill(theme.borderSubtle)
-                .frame(height: 1)
-                .accessibilityHidden(true)
-        }
+        content(theme)
+            .padding(.top, Primitives.Space._8)
+            .padding(.bottom, Primitives.Space._9)
+            // The design draws the line under the row inside the row's bottom padding.
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .fill(theme.borderSubtle)
+                    .frame(height: 1)
+                    .accessibilityHidden(true)
+            }
     }
 
     private func content(_ theme: ThemeTokens) -> some View {
@@ -37,13 +37,13 @@ struct SearchResultRowView: View {
             Poster(url: TMDBImage.posterURL(path: result.posterPath), width: 40)
             VStack(alignment: .leading, spacing: Primitives.Space._2) {
                 Text(verbatim: result.title)
-                    .font(.system(size: 17, weight: .semibold))
+                    .textStyle(.textBodyStrong)
                     .foregroundStyle(theme.textPrimary)
                     // The design wraps a long title onto a second line.
                     .lineLimit(2)
                     .truncationMode(.tail)
                 Text(verbatim: detailsLine)
-                    .font(.system(size: 13))
+                    .textStyle(.textDetails)
                     .foregroundStyle(theme.textSecondary)
                     .lineLimit(1)
             }
@@ -80,12 +80,18 @@ struct SearchResultRowView: View {
 }
 
 /// The add button of a search result row: "+" adds the title to the personal folder, and
-/// "✓" shows that the folder holds it.
+/// "✓" shows that the folder holds it. It is drawn 36 points across with a 16-point icon,
+/// and takes touches in a 44-point square.
 private struct AddButton: View {
     let title: String
     let isAdded: Bool
     let action: () -> Void
     @Environment(\.colorScheme) private var scheme
+
+    /// The width and height of the button in the design.
+    private static let size: CGFloat = 36
+    /// The width and height of its icon in the design.
+    private static let iconSize: CGFloat = 16
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
@@ -94,9 +100,9 @@ private struct AddButton: View {
             guard !isAdded else { return }
             action()
         } label: {
-            DesignIcon(name: isAdded ? "IconCheck12" : "IconPlus12", size: 12)
+            DesignIcon(name: isAdded ? "IconCheck12" : "IconPlus12", size: Self.iconSize)
                 .foregroundStyle(isAdded ? theme.statusWatched : theme.textAccent)
-                .frame(width: 34, height: 34)
+                .frame(width: Self.size, height: Self.size)
                 .background(isAdded ? theme.statusWatchedTint : theme.accentTint, in: Circle())
                 .overlay {
                     if !isAdded {

@@ -37,7 +37,8 @@ struct IconButton: View {
 }
 
 /// The design's secondary button: an accent label, with an optional icon before it, on
-/// the accent tint. It takes the pressed tint while a finger is on it.
+/// the accent tint. It takes the pressed tint while a finger is on it. At larger text
+/// sizes the button grows with its label, so the label is never cut.
 struct SecondaryButton: View {
     let title: Text
     /// The name of a 12-point template icon in the asset catalog, drawn before the title.
@@ -75,7 +76,11 @@ private struct SecondaryButtonStyle: ButtonStyle {
         let pressed = showsPressed || configuration.isPressed
         configuration.label
             .foregroundStyle(theme.textAccent)
-            .lineLimit(1)
+            // A label too wide for one line, as at the largest text sizes, goes on to the
+            // next line and the button grows with it, so the label is never cut.
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, Primitives.Space._8)
             .padding(.horizontal, Primitives.Space._24)
             .frame(minHeight: Self.height)
             .background(pressed ? theme.accentTintPressed : theme.accentTint, in: Capsule())
