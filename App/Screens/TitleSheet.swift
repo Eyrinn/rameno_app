@@ -90,6 +90,9 @@ private struct TitleSheet: View {
                 .padding(.bottom, Primitives.Space._20)
             ScrollView {
                 TitleSheetContent(model: model)
+                    // The side margins of the card lie inside the scroll view, so the
+                    // scroll view does not cut the shadow of the poster's mat on its left.
+                    .padding(.horizontal, Primitives.Space._16)
                     // Space under the last line once the content scrolls, so it does not
                     // end against the buttons.
                     .padding(.bottom, contentScrolls ? Primitives.Space._16 : 0)
@@ -106,9 +109,9 @@ private struct TitleSheet: View {
                 contentScrolls = scrolls
             }
             TitleSheetButtons(model: model)
+                .padding(.horizontal, Primitives.Space._16)
         }
         .padding(.top, Primitives.Space._12)
-        .padding(.horizontal, Primitives.Space._16)
         .padding(.bottom, Primitives.Space._20)
         .frame(maxWidth: .infinity)
         // Only the card's shape casts the shadow, so the text and the buttons on the card
