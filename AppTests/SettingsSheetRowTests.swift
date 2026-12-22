@@ -22,10 +22,12 @@ import UIKit
         let card = try #require(Self.rgba(theme.bgSheet))
 
         // A column between the icon and the title of the rows: 24 points to the card, 16 of
-        // padding, the 16-point icon and 6 of the 12 points after it. The tallest card it
-        // crosses is the Data card, with the export and the import rows.
+        // padding, the 16-point icon and 6 of the 12 points after it. From the top down it
+        // crosses the App card, then the Data card with the export and the import rows.
         let column = Int(((24 + 16 + 16 + 6) * Self.scale).rounded())
-        let dataCard = try #require(pixels.longestRun(inColumn: column, matching: card, within: 3), "no card on the sheet")
+        let cards = pixels.runs(inColumn: column, matching: card, within: 3, minimumLength: Int(40 * Self.scale))
+        try #require(cards.count >= 2, "the sheet shows \(cards.count) cards, not the App and the Data cards")
+        let dataCard = cards[1]
         let measured = CGFloat(dataCard.count) / Self.scale
         let expected = 2 * max(53, Self.lineHeight(size: size) + 2 * Primitives.Space._16)
 
@@ -46,7 +48,10 @@ import UIKit
     private static func renderSettingsSheet(size: DynamicTypeSize) async throws -> Pixels {
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
-        let host = UIHostingController(rootView: SettingsSheet(transfer: .preview())
+        let host = UIHostingController(rootView: SettingsSheet(
+            transfer: .preview(),
+            randomSettings: RandomSettings(defaults: .emptyForTests())
+        )
             .environment(\.locale, Locale(identifier: "en"))
             .environment(\.dynamicTypeSize, size))
         host.overrideUserInterfaceStyle = .dark

@@ -101,6 +101,23 @@ struct Pixels {
         return longest.isEmpty ? nil : longest
     }
 
+    /// Every run of at least `minimumLength` pixels one above the other in column `x` that
+    /// are close to `color`, within `tolerance` in each channel, from the top down.
+    func runs(inColumn x: Int, matching color: RGBA, within tolerance: CGFloat = 25, minimumLength: Int) -> [Range<Int>] {
+        guard (0..<width).contains(x) else { return [] }
+        var runs: [Range<Int>] = []
+        var start = 0
+        for y in 0...height {
+            if y == height || !self[x, y].isClose(to: color, within: tolerance) {
+                if y - start >= minimumLength {
+                    runs.append(start..<y)
+                }
+                start = y + 1
+            }
+        }
+        return runs
+    }
+
     /// The largest difference in one channel between `color` and a pixel of the fill in
     /// the given area. A pixel of the fill is close to `color`, and so is every pixel up
     /// to 2 away from it, so the smoothed edges of the text, the icon and the rounded
