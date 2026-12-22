@@ -149,11 +149,11 @@ private struct Grabber: View {
 
     /// The width and the height of the handle in the design.
     static let size = CGSize(width: 36, height: 4)
-    /// The corner radius of the handle in the design.
-    static let cornerRadius: CGFloat = 3
 
     var body: some View {
-        RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous)
+        // The design's radius of 3 on a handle 4 high rounds its ends fully, and so does
+        // the full radius of the tokens.
+        RoundedRectangle(cornerRadius: Primitives.Radius.full, style: .continuous)
             .fill(ThemeTokens.forScheme(scheme).borderStrong)
             .frame(width: Self.size.width, height: Self.size.height)
             .accessibilityHidden(true)
