@@ -22,8 +22,11 @@ struct PageIndicator: View {
         }
         .padding(.vertical, Primitives.Space._8)
         .padding(.horizontal, Primitives.Space._12)
-        .background(theme.materialChrome, in: Capsule())
-        .overlay(Capsule().strokeBorder(theme.materialChromeStroke, lineWidth: 1))
+        // The indicator tokens own the fill and the ring in each theme. The indicator does
+        // not use the shared chrome material, because in light the design gives it a fill
+        // and a ring of its own.
+        .background(theme.indicatorFill, in: Capsule())
+        .overlay(Capsule().strokeBorder(theme.indicatorRing, lineWidth: 1))
         .animation(.easeInOut(duration: Primitives.Duration.fast), value: page)
         .accessibilityElement()
         .accessibilityLabel(Text("Screen", comment: "VoiceOver label of the page indicator."))

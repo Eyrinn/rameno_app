@@ -6,7 +6,9 @@ import DesignSystem
 import SwiftUI
 
 /// The design's badge: a short label with an 8-point icon before it, in a capsule 24
-/// points tall.
+/// points tall at the default text size. At larger text sizes the capsule grows with its
+/// label, so the label never runs out of it, and a label wider than the space the badge
+/// is given ends with an ellipsis.
 struct Badge: View {
     /// The design's looks of the badge.
     enum Kind {
@@ -22,7 +24,7 @@ struct Badge: View {
     var kind: Kind = .neutral
     @Environment(\.colorScheme) private var scheme
 
-    /// The height of the badge in the design.
+    /// The height of the badge in the design, at the default text size.
     static let height: CGFloat = 24
 
     var body: some View {
@@ -33,12 +35,14 @@ struct Badge: View {
             title
                 .textStyle(.textBadge)
                 .lineLimit(1)
+                .truncationMode(.tail)
         }
         .foregroundStyle(kind == .watched ? theme.textOnWatched : theme.textSecondary)
         .padding(.horizontal, kind == .watched ? Primitives.Space._9 : Primitives.Space._12)
-        .frame(height: Self.height)
+        .frame(minHeight: Self.height)
         .background(fill(theme), in: Capsule())
-        .fixedSize()
+        // The badge keeps the height of its label, and takes no more width than it needs.
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func fill(_ theme: ThemeTokens) -> Color {

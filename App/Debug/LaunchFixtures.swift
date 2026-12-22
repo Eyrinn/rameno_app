@@ -62,27 +62,30 @@ struct LaunchFixtures {
 /// The invented titles of the launch fixtures. Their ids are far above the ids TMDB
 /// gives, and none has a poster, so nothing about them reaches the network.
 enum SyntheticTitles {
-    /// The titles of a seeded folder, the first added first.
+    /// The titles of a seeded folder, the first added first. The folder shows the newest
+    /// first, so the watched title is its second row, and its first row after
+    /// `-removesFirstRow YES`. Both places are on screen at the largest text size, where
+    /// only the first rows fit, so that size can be checked on the watched row too.
     static let folder: [TitleDetails] = [
         title(9_000_001, "Harbor of Clocks", year: 2015, director: "Alba Fenwick",
               cast: ["Corin Vale", "Isla Marrow", "Tobin Reyes"], genre: "Drama", runtime: 124,
               overview: "A clockmaker in a port town repairs a tower clock that runs one hour ahead of the tides."),
-        title(9_000_002, "The Glass Orchard", year: 2021, director: "Mira Osterhout",
-              cast: ["Felix Arden", "Noor Calloway"], genre: "Thriller", runtime: 98,
-              overview: "Two neighbours notice that the empty greenhouse between their gardens grows fruit in winter."),
         title(9_000_003, "Paper Kites", year: 2009, director: "Oren Lisle",
               cast: ["Wren Halloway", "Jasper Quill", "Elodie Brask", "Silas Penrow"], genre: "Comedy", runtime: 105,
               overview: "A school teacher enters her class in a kite contest and learns that the rules change every round."),
         title(9_000_004, "North of the River", year: 1998, director: "Greta Lindqvist",
               cast: ["Rowan Aske"], genre: "Western", runtime: 131,
               overview: "A ferryman refuses to carry one more passenger across the river, and the town takes sides."),
+        title(9_000_002, "The Glass Orchard", year: 2021, director: "Mira Osterhout",
+              cast: ["Felix Arden", "Noor Calloway"], genre: "Thriller", runtime: 98,
+              overview: "Two neighbours notice that the empty greenhouse between their gardens grows fruit in winter."),
         title(9_000_005, "Seventh Floor", year: 2024, director: "Dario Penn",
               cast: ["Ines Holt", "Bram Kestrel"], genre: "Mystery", runtime: 112,
               overview: "An elevator in an old office building stops at a floor that the plans of the building do not show."),
     ]
 
     /// The id of the one watched title of a seeded folder.
-    static let watchedID = folder[1].id
+    static let watchedID = folder[3].id
 
     /// The search result that is in the folder: the second row of the results.
     static let inFolderResult = folder[0]

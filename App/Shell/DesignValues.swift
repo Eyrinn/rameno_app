@@ -11,11 +11,6 @@ import SwiftUI
 /// A member whose value a token now holds reads that token, and keeps no value of its
 /// own. New code reads the token itself.
 enum DesignValues {
-    /// The inner border of a watched folder row: the theme's `statusWatchedRing`.
-    static func watchedRowBorder(_ scheme: ColorScheme) -> Color {
-        ThemeTokens.forScheme(scheme).statusWatchedRing
-    }
-
     /// The height of the fade at the bottom of the folder list.
     static let listFadeHeight: CGFloat = 60
 
