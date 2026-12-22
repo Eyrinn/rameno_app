@@ -55,7 +55,8 @@ final class SearchModel {
     @ObservationIgnored private let now: @Sendable () -> Date
     @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
     @ObservationIgnored private var folderID: UUID?
-    /// The query of the latest search that started. Retry searches it again.
+    /// The query of the latest search that was scheduled or started. Retry searches it
+    /// again, so a query the user edited while a card shows is the one retry sends.
     @ObservationIgnored private var lastQuery: SearchQuery?
     /// The search that is scheduled or running, if one is. Only this one may change
     /// `state`.
@@ -97,8 +98,9 @@ final class SearchModel {
         start(searchQuery, after: nil)
     }
 
-    /// Searches the query of the latest search again, at once, for example after the
-    /// search service could not answer.
+    /// Searches the latest query again, at once, for example after the search service
+    /// could not answer. A query the user edited that still waits for its search is the
+    /// one it sends.
     func retry() {
         guard let lastQuery else { return }
         start(lastQuery, after: nil)
@@ -137,6 +139,7 @@ final class SearchModel {
     /// after `delay`, or at once when `delay` is nil.
     private func start(_ searchQuery: SearchQuery, after delay: Duration?) {
         searchTask?.cancel()
+        lastQuery = searchQuery
         let sleep = self.sleep
         searchTask = Task { [weak self] in
             if let delay {
@@ -152,7 +155,6 @@ final class SearchModel {
     }
 
     private func run(_ searchQuery: SearchQuery) async {
-        lastQuery = searchQuery
         state = .searching
         let next: SearchState
         do {

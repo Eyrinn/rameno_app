@@ -257,6 +257,30 @@ import Testing
         #expect(model.state == .unavailable)
     }
 
+    @Test func retryDuringTheWaitAfterAnEditSearchesTheEditedQuery() async throws {
+        let search = ScriptedTitleSearch { _ in .failure(.unavailable) }
+        // The wait never ends by itself in this test, so the edited query stays scheduled
+        // until retry runs.
+        let model = try SearchFixtures.model(
+            search: search,
+            network: FakeNetworkStatus(online: true),
+            sleep: { _ in try await Task.sleep(for: .seconds(3_600)) }
+        )
+
+        model.query = "Harbor"
+        model.submit()
+        await model.searchTask?.value
+        #expect(model.state == .unavailable)
+
+        // The card stays up while the edited query waits, so its button can still be tapped.
+        model.query = "Harbor of Clocks"
+        #expect(model.state == .unavailable)
+        model.retry()
+        await model.searchTask?.value
+
+        #expect(await search.queries == ["Harbor", "Harbor of Clocks"])
+    }
+
     @Test(arguments: [
         (LaunchArguments.SearchFixture.offline, SearchState.offline),
         (.unavailable, .unavailable),
