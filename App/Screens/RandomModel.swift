@@ -313,14 +313,16 @@ final class RandomModel {
         self.card = RandomCard(titleID: titleID, metadata: metadata(of: titleID))
     }
 
-    /// Swipe up on the card: closes it and ends the session. While the automatic mark is
-    /// on, the title on the card is marked watched, and the mark can be undone for
+    /// Swipe up on the card: closes it and ends the session. The title on the card becomes
+    /// the last pick, which Home shows, in place of the one before. While the automatic
+    /// mark is on, the title is marked watched, and the mark can be undone for
     /// `undoDuration`.
     func close() async {
         guard let card else { return }
         self.card = nil
         session.end()
         backgroundedAt = nil
+        settings.lastPick = card.titleID
         guard settings.marksWatchedAutomatically else { return }
         await markWatched(card.titleID)
     }

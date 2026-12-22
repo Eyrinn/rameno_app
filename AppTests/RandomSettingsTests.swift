@@ -40,6 +40,33 @@ import Testing
         defaults.set(Data("not json".utf8), forKey: RandomSettings.filtersKey)
         #expect(RandomSettings(defaults: defaults).filters == .none)
     }
+
+    @Test func noLastPickIsStoredAtFirst() {
+        #expect(RandomSettings(defaults: UserDefaults.emptyForTests()).lastPick == nil)
+    }
+
+    @Test func theLastPickIsReadBackAsStored() throws {
+        let defaults = UserDefaults.emptyForTests()
+        let titleID = try #require(TitleID(mediaType: .tv, tmdbID: 42))
+        RandomSettings(defaults: defaults).lastPick = titleID
+        #expect(RandomSettings(defaults: defaults).lastPick == titleID)
+        #expect(defaults.string(forKey: RandomSettings.lastPickKey) == "tmdb:tv:42")
+    }
+
+    @Test func clearingTheLastPickRemovesIt() throws {
+        let defaults = UserDefaults.emptyForTests()
+        let settings = RandomSettings(defaults: defaults)
+        settings.lastPick = try #require(TitleID(mediaType: .movie, tmdbID: 7))
+        settings.lastPick = nil
+        #expect(RandomSettings(defaults: defaults).lastPick == nil)
+        #expect(defaults.object(forKey: RandomSettings.lastPickKey) == nil)
+    }
+
+    @Test func anUnreadableStoredLastPickIsNone() {
+        let defaults = UserDefaults.emptyForTests()
+        defaults.set("not a title", forKey: RandomSettings.lastPickKey)
+        #expect(RandomSettings(defaults: defaults).lastPick == nil)
+    }
 }
 
 extension UserDefaults {
