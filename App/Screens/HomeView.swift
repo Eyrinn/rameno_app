@@ -215,7 +215,8 @@ private struct SearchField: View {
     let submit: () -> Void
     @Environment(\.colorScheme) private var scheme
 
-    /// The height of the composer in the design.
+    /// The height of the composer in the design, at the default text size. At larger text
+    /// sizes the composer grows with its text, so the query stays inside it.
     private static let height: CGFloat = 52
     /// The width and height of the clear button in the design.
     private static let clearSize: CGFloat = 32
@@ -268,7 +269,10 @@ private struct SearchField: View {
         // The design leaves 8 points after the clear button, and 16 after the query when
         // nothing follows it.
         .padding(.trailing, showsClear ? Primitives.Space._8 : Primitives.Space._16)
-        .frame(height: Self.height)
+        // At larger text sizes a line of the query is taller than the design's composer,
+        // so the composer grows to hold it, with 4 points above and below.
+        .padding(.vertical, Primitives.Space._4)
+        .frame(minHeight: Self.height)
         .background(theme.materialChrome, in: Capsule())
         .overlay(Capsule().strokeBorder(theme.materialChromeStroke, lineWidth: 1))
         .shadow(DesignShadow.composer(scheme))
