@@ -19,7 +19,9 @@ import Foundation
 /// - `-seedFolder YES`: the folder holds synthetic titles, one of them watched.
 /// - `-query "<text>"`: Home starts with this query in the search field and the keyboard
 ///   down.
-/// - `-removesFirstRow YES`: removes the first folder row, so the undo toast shows.
+/// - `-removesFirstRow YES`: removes the first folder row, so the undo toast shows. Use it
+///   with `-seedFolder YES -startPage folder`: alone, it opens an empty in-memory folder,
+///   so there is no row to remove and no toast.
 ///
 /// Any argument that needs synthetic data runs the app on an in-memory database. The
 /// folder on the device is never read or changed then.
