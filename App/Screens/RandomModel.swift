@@ -234,12 +234,19 @@ final class RandomModel {
 
     /// The random screen became the shown page. A mark set while the screen was not
     /// shown offers its undo from now on, for the whole `undoDuration`.
+    ///
+    /// Another screen can clear the mark first, as "Not watched" on Home does. The toast
+    /// says the title was marked watched, so a title that is unwatched again ends its undo
+    /// and shows no toast.
     func screenAppeared() async {
         isScreenShown = true
+        await reload()
+        if let pendingMark, candidates.contains(where: { $0.id == pendingMark.titleID }) {
+            endUndo()
+        }
         if let pendingMark, undoTimer == nil {
             startUndoTimer(for: pendingMark)
         }
-        await reload()
     }
 
     /// The person left the random screen: the session ends, and every rejection is
