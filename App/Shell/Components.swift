@@ -13,7 +13,7 @@ struct PageIndicator: View {
 
     var body: some View {
         let theme = ThemeTokens.forScheme(scheme)
-        HStack(spacing: Primitives.Space._4 + Primitives.Space._2) {
+        HStack(spacing: Primitives.Space._6) {
             ForEach(Page.allCases) { item in
                 Capsule()
                     .fill(item == page ? theme.textPrimary : theme.textTertiary)
@@ -40,26 +40,6 @@ struct PageIndicator: View {
     private func move(by offset: Int) {
         guard let next = Page(rawValue: page.rawValue + offset) else { return }
         withAnimation { page = next }
-    }
-}
-
-/// The round gear button on Home that opens the settings.
-struct GearButton: View {
-    let action: () -> Void
-    @Environment(\.colorScheme) private var scheme
-
-    var body: some View {
-        let theme = ThemeTokens.forScheme(scheme)
-        Button(action: action) {
-            Image("Gear")
-                .renderingMode(.template)
-                .foregroundStyle(theme.textPrimary)
-                .frame(width: 44, height: 44)
-                .background(theme.materialChrome, in: Circle())
-                .overlay(Circle().strokeBorder(theme.materialChromeStroke, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text("Settings", comment: "Title of the settings sheet, and the label of the gear that opens it."))
     }
 }
 
@@ -90,7 +70,7 @@ struct AccentButton: View {
                         .accessibilityHidden(true)
                 }
             }
-            .font(.system(size: size == .large ? 17 : 14, weight: .semibold))
+            .textStyle(size == .large ? .textBodyStrong : .textButtonCompact)
             .foregroundStyle(theme.textOnAccent)
             .padding(.horizontal, Primitives.Space._24)
             .frame(minHeight: size == .large ? 50 : 36)
@@ -139,18 +119,16 @@ struct EmptyStateCard: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 36, height: 36)
-                .foregroundStyle(DesignValues.emptyFolderIcon(scheme))
+                .foregroundStyle(theme.iconOnBrand)
                 .padding(.bottom, Primitives.Space._8)
                 .accessibilityHidden(true)
             title
-                .font(.system(size: 20, weight: .semibold, design: .serif))
+                .textStyle(.displayBrandTitle)
                 .foregroundStyle(theme.textOnBrand)
                 .accessibilityAddTraits(.isHeader)
-            // The design sets the hint on a 19.6 pt line.
             hint
-                .font(.system(size: 14))
-                .padding(.vertical, 1)
-                .foregroundStyle(Primitives.Color.curtain200)
+                .textStyle(.textBrandHint)
+                .foregroundStyle(theme.textOnBrandSecondary)
             if let actionTitle, let action {
                 AccentButton(title: actionTitle, trailingArrow: true, size: .compact, action: action)
                     .padding(.top, Primitives.Space._12)
@@ -160,7 +138,7 @@ struct EmptyStateCard: View {
         .padding(.vertical, Primitives.Space._20)
         .padding(.horizontal, Primitives.Space._16)
         .frame(maxWidth: .infinity, minHeight: 232)
-        .background(theme.bgBrand, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(theme.bgBrand, in: RoundedRectangle(cornerRadius: Primitives.Radius._20, style: .continuous))
     }
 
     private var offlineCard: some View {
@@ -174,11 +152,11 @@ struct EmptyStateCard: View {
                 .accessibilityHidden(true)
             VStack(spacing: Primitives.Space._8) {
                 title
-                    .font(.system(size: 17, weight: .semibold))
+                    .textStyle(.textBodyStrong)
                     .foregroundStyle(theme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 hint
-                    .font(.system(size: 13))
+                    .textStyle(.textDetails)
                     .foregroundStyle(theme.textSecondary)
             }
         }
@@ -186,6 +164,6 @@ struct EmptyStateCard: View {
         .padding(.vertical, Primitives.Space._16)
         .padding(.horizontal, DesignValues.stateCardHorizontalPadding(scheme))
         .frame(maxWidth: .infinity)
-        .background(theme.bgElevated, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(theme.bgElevated, in: RoundedRectangle(cornerRadius: Primitives.Radius._20, style: .continuous))
     }
 }

@@ -53,6 +53,14 @@
     "on-brand": {
       "$type": "color",
       "$value": "#fffbf2"
+    },
+    "on-brand-secondary": {
+      "$type": "color",
+      "$value": "#e7b0a7"
+    },
+    "on-watched": {
+      "$type": "color",
+      "$value": "#031926"
     }
   },
   "accent": {
@@ -67,6 +75,10 @@
     "tint": {
       "$type": "color",
       "$value": "#f2b54429"
+    },
+    "tint-pressed": {
+      "$type": "color",
+      "$value": "#f2b54447"
     }
   },
   "status": {
@@ -85,6 +97,10 @@
     "destructive-tint": {
       "$type": "color",
       "$value": "#ec5f6424"
+    },
+    "watched-ring": {
+      "$type": "color",
+      "$value": "#9bb7ad4d"
     }
   },
   "border": {
@@ -153,6 +169,28 @@
     "filter": {
       "$type": "string",
       "$value": "saturate(0.8) brightness(0.92) contrast(1.05)"
+    }
+  },
+  "icon": {
+    "on-brand": {
+      "$type": "color",
+      "$value": "#f6f0e2"
+    }
+  },
+  "indicator": {
+    "fill": {
+      "$type": "color",
+      "$value": "#12303f9e"
+    },
+    "ring": {
+      "$type": "color",
+      "$value": "#f6f0e21a"
+    }
+  },
+  "toast": {
+    "fill": {
+      "$type": "color",
+      "$value": "#12303feb"
     }
   },
   "layout": {
