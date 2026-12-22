@@ -22,7 +22,9 @@ struct PageIndicator: View {
         }
         .padding(.vertical, Primitives.Space._8)
         .padding(.horizontal, Primitives.Space._12)
-        // Opaque paper with an ink ring in light, and the chrome material in dark.
+        // The indicator tokens own the fill and the ring in each theme. The indicator does
+        // not use the shared chrome material, because in light the design gives it a fill
+        // and a ring of its own.
         .background(theme.indicatorFill, in: Capsule())
         .overlay(Capsule().strokeBorder(theme.indicatorRing, lineWidth: 1))
         .animation(.easeInOut(duration: Primitives.Duration.fast), value: page)
