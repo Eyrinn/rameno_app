@@ -117,13 +117,15 @@ final class CompositionRoot {
             personalFolderName: Self.personalFolderName
         )
         // After an import, the folder reads its titles again and gets the metadata of the
-        // new ones, and Home reads which titles are in the folder.
+        // new ones, and Home reads which titles are in the folder. An import can put the
+        // title of the last pick back in the folder, so Home reads the last pick again too.
         transfer = FolderTransferModel(
             store: folderStore,
             personalFolderName: Self.personalFolderName,
-            imported: { [folder, search] in
+            imported: { [folder, search, lastPick] in
                 await folder.screenAppeared()
                 await search.screenAppeared()
+                await lastPick.reload()
             }
         )
         #if DEBUG

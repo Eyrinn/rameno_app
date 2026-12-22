@@ -73,7 +73,14 @@ struct HomeView: View {
             SearchResultsCard(
                 results: results,
                 addedIDs: model.addedIDs,
-                add: { result in Task { await model.add(result) } },
+                // "+" can put the title of the last pick back in the folder. The card
+                // reads the folder again, so it shows once search shows no results.
+                add: { result in
+                    Task {
+                        await model.add(result)
+                        await lastPick.reload()
+                    }
+                },
                 open: open
             )
         case .noResults:
